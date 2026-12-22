@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syncro - PWPush Password Generator
 // @namespace    https://texomans.com/
-// @version      1.0.7
+// @version      1.0.8
 // @description  Generate or share existing passwords securely through PWPush from Syncro; copy links or insert rich-text ticket replies.
 // @match        https://*.syncromsp.com/*
 // @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20PWPush%20Password%20Generator.js
@@ -517,6 +517,8 @@
     }
 
     function buildCustomerHtml(link, days, views, hasPassphrase = false) {
+        const dayCount = Number(days);
+        const viewCount = Number(views);
         return [
             '<p>A secure password has been shared with you by ' + escapeHtml(COMPANY_NAME) + '.</p>',
             '<p><span aria-hidden="true" style="font-size:16px;vertical-align:middle;">&#128274;</span>&nbsp;<strong><a href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">Secure Password Link</a></strong></p>',
@@ -529,7 +531,7 @@
             '<p style="margin:0;line-height:12px;font-size:12px;">&nbsp;</p>',
             '<p style="color:#b42318;"><strong>IMPORTANT NOTES:</strong></p>',
             '<ul style="color:#b42318;">',
-            '<li>This link expires after ' + Number(days) + ' days or ' + Number(views) + ' views, whichever occurs first.</li>',
+            '<li>This link expires after ' + dayCount + (dayCount === 1 ? ' day' : ' days') + ' or ' + viewCount + (viewCount === 1 ? ' view' : ' views') + ', whichever occurs first.</li>',
             '<li>Once expired, the password can no longer be retrieved.</li>',
             '</ul>'
         ].join('');
