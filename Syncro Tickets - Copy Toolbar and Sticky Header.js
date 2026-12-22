@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syncro Tickets - Copy Toolbar and Sticky Header
 // @namespace    https://texomans.com/
-// @version      1.2.0
+// @version      1.2.1
 // @description  Syncro-styled ticket copy tools and collapsible desktop headers for ticket and asset details that respect notifications and Guided Resolution.
 // @match        https://*.syncromsp.com/tickets/*
 // @match        https://*.syncromsp.com/customer_assets/*

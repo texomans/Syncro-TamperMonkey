@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syncro Chat - Ticket Note Helper
 // @namespace    https://texomans.com/
-// @version      1.0.1
+// @version      1.0.2
 // @description  Copies the selected Syncro Chat transcript or prepares it for ChatGPT to summarize as Issue / Details / Actions / Status ticket notes.
 // @match        https://*.syncromsp.com/chat
 // @match        https://*.syncromsp.com/chat/*

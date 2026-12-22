@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syncro - PWPush Password Generator
 // @namespace    https://texomans.com/
-// @version      1.0.8
+// @version      1.0.9
 // @description  Generate or share existing passwords securely through PWPush from Syncro; copy links or insert rich-text ticket replies.
 // @match        https://*.syncromsp.com/*
 // @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20PWPush%20Password%20Generator.js
@@ -140,7 +140,7 @@
 
     // Diagnostic data is deliberately allowlisted. Never copy raw responses,
     // request bodies, Authorization headers, passwords, or passphrases.
-    const SCRIPT_VERSION = '1.0.6';
+    const SCRIPT_VERSION = '1.0.9';
 
     function diagnosticError(step, code, message, facts = {}) {
         const error = new Error(message);

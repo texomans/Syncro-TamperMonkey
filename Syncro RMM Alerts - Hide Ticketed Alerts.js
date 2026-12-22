@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syncro RMM Alerts - Hide Ticketed Alerts
 // @namespace    https://texomans.com/
-// @version      1.0.1
+// @version      1.0.3
 // @description  Hides RMM alerts that already have a ticket and adds a Show Ticketed Alerts toggle.
 // @match        https://*.syncromsp.com/rmm_alerts*
 // @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20RMM%20Alerts%20-%20Hide%20Ticketed%20Alerts.js
@@ -18,6 +18,8 @@
 
     const BUTTON_ID = 'tns-show-ticketed-alerts';
     const HIDDEN_CLASS = 'tns-ticketed-alert-hidden';
+    const ALERT_CHECKBOX = 'input[type="checkbox"][name="alert_ids[]"].selectedId';
+    const CHECKBOX_PLACEHOLDER = 'data-tns-hidden-alert-checkbox';
 
     // Hide rows without modifying Syncro's own inline styles.
     const style = document.createElement('style');
@@ -62,6 +64,39 @@
         );
     }
 
+    function updateRowCheckbox(row, hideRow) {
+        const checkbox = row.querySelector(ALERT_CHECKBOX);
+        const placeholder = row.querySelector(`template[${CHECKBOX_PLACEHOLDER}]`);
+
+        if (!checkbox) {
+            if (!hideRow && placeholder) {
+                const savedCheckbox = placeholder.content.firstElementChild;
+                savedCheckbox.checked = false;
+                placeholder.replaceWith(savedCheckbox);
+            }
+            return;
+        }
+
+        // A partial refresh can supply a new checkbox for an existing row.
+        placeholder?.remove();
+        if (!hideRow) {
+            return;
+        }
+
+        if (checkbox.checked && !checkbox.disabled) {
+            // Let Syncro update its bulk action state when a selected row is hidden.
+            checkbox.click();
+        }
+        checkbox.checked = false;
+
+        // Template contents are outside the table's selectors and the active form.
+        // Moving the original input preserves its attributes and event listeners.
+        const template = document.createElement('template');
+        template.setAttribute(CHECKBOX_PLACEHOLDER, '');
+        checkbox.replaceWith(template);
+        template.content.append(checkbox);
+    }
+
     function updateAlertRows() {
         const tables = document.querySelectorAll('table.index-table');
 
@@ -81,10 +116,9 @@
                     ticketedCount++;
                 }
 
-                row.classList.toggle(
-                    HIDDEN_CLASS,
-                    isTicketed && !showTicketed
-                );
+                const hideRow = isTicketed && !showTicketed;
+                updateRowCheckbox(row, hideRow);
+                row.classList.toggle(HIDDEN_CLASS, hideRow);
             });
         });
 
@@ -98,9 +132,10 @@
             return;
         }
 
-        button.textContent = showTicketed
-            ? 'Hide Ticketed Alerts'
-            : 'Show Ticketed Alerts';
+        const label = showTicketed ? 'Hide Ticketed Alerts' : 'Show Ticketed Alerts';
+        if (button.textContent !== label) {
+            button.textContent = label;
+        }
 
         if (showTicketed) {
             button.title = `${ticketedCount} ticketed alert${ticketedCount === 1 ? '' : 's'} currently shown`;

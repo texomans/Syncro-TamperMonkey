@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syncro Tickets - ChatGPT Ticket Helper
 // @namespace    https://texomans.com/
-// @version      1.3.0
+// @version      1.3.1
 // @description  ChatGPT ticket helper with @Syncro live data, page fallback, linked Syncro Chat transcripts, clean new-chat workflow, and Public/Private Note preparation.
 // @match        https://*.syncromsp.com/tickets/*
 // @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20ChatGPT%20Ticket%20Helper.js

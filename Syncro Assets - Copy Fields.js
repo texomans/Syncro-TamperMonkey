@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syncro - Copy Asset Fields
 // @namespace    https://texomans.com/
-// @version      1.0.1
+// @version      1.0.2
 // @description  Copies Administrator Password or Tech Gurus Password from the current Syncro asset.
 // @match        https://*.syncromsp.com/customer_assets/*
 // @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Assets%20-%20Copy%20Fields.js
