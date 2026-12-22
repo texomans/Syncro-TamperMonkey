@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syncro - All Reminders Menu Link
 // @namespace    https://texomans.com/
-// @version      1.0.0
+// @version      1.0.1
 // @description  Add All Reminders beneath New Reminder in Syncro's user menu.
 // @match        https://*.syncromsp.com/*
 // @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20All%20Reminders%20Menu%20Link.js

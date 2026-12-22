@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syncro - HTML Content Dark Mode
 // @namespace    https://texomans.com/
-// @version      1.0.2
+// @version      1.0.3
 // @description  Darkens incoming HTML content in Syncro Tickets and Leads.
 // @match        https://*.syncromsp.com/tickets/*
 // @match        https://*.syncromsp.com/leads/*

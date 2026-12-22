@@ -2,7 +2,7 @@
 // ==UserScript==
 // @name         Syncro Registry Editor Scroll Fix
 // @namespace    https://texomans.com/
-// @version      1.2.2
+// @version      1.2.3
 // @description  Restores independent scrolling in Syncro Live's registry tree and values panes.
 // @match        https://*.syncromsp.com/registry-editor*
 // @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Registry%20Editor%20Scroll%20Fix.js
