@@ -47,7 +47,7 @@ The version numbers below reflect the current versions in this repository. Each 
 | --- | --- | --- |
 | **RustDesk Remote Access** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20RustDesk%20Remote%20Access.js) | 2.0.6 | Adds RustDesk launch controls on asset details, Assets & RMM, tickets, chat, customer asset tables and RMM Alerts when the asset has a valid `RustDesk Link` custom field. Uses the configured URL (HTTP(S) or `rustdesk://`); requires working RustDesk infrastructure and the appropriate client/launch handler. On supported desktop clicks, the temporary launch tab closes automatically; mobile navigation uses normal browser behavior. |
 | **Take Control Remote Access** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20Take%20Control%20Remote%20Access.js) | 1.0.1 | Adds Take Control launch controls on the same Syncro surfaces as RustDesk. Requires an asset custom field named `Take Control Link` containing a valid `mspasp://` endpoint link and a working Take Control client/viewer registered to handle that protocol. Does not provision or install remote-access agents. |
-| **Assets - Copy Fields** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Assets%20-%20Copy%20Fields.js) | 1.0.2 | Adds a copy menu to the asset detail page for the `Administrator Password` and `Tech Gurus Password` custom fields. Requires that the named fields exist and that the signed-in technician can read them. Copies the selected field to the clipboard using the current asset, with an authenticated Overview fetch if needed. Treat copied values as sensitive. |
+| **Assets - Copy Fields** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Assets%20-%20Copy%20Fields.js) | 1.0.3 | Adds a copy menu to the asset detail page for the `Administrator Password` and a configurable technician password custom field. Requires that the named fields exist and that the signed-in technician can read them. Copies the selected field to the clipboard using the current asset, with an authenticated Overview fetch if needed. Treat copied values as sensitive. See [Copy Fields setup](#copy-fields-setup). |
 | **Assets - Online Filter and Select** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Assets%20-%20Online%20Filter%20and%20Select.js) | 1.1.4 | Adds a live online/total count and Online Only / Show All and Select Online / Deselect Online controls on Assets & RMM. Works with the currently loaded asset rows and Syncro's actual checkboxes for native Bulk Actions. Review the selection before any bulk operation; it does not automatically execute actions. |
 | **RMM Alerts - Hide Ticketed Alerts** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20RMM%20Alerts%20-%20Hide%20Ticketed%20Alerts.js) | 1.0.3 | Hides alert rows that already link to an existing ticket. **Show Ticketed Alerts** restores them; the script excludes hidden alert checkboxes from normal bulk selection while hidden. Does not close, delete or acknowledge alerts. |
 
@@ -71,6 +71,21 @@ This script is preconfigured for the author's MSP. **Configure your own instance
 4. Edit `CUSTOMER_ID` (your own MSP customer record ID), `FIELD_NAME`, `PW_HOST` (your PWPush hostname only), and `COMPANY_NAME`.
 5. Change the userscript's `@connect` permission to your own PWPush host. If using a customized fork, also change the update/download URLs and namespace as described above.
 6. Test with a non-sensitive example. Keep generated passwords and existing passwords out of ticket notes; share the expiring link instead. If an unlock passphrase is configured, provide it to the recipient separately.
+
+### Copy Fields setup
+
+This script is especially useful for MSPs that run scheduled password rotation scripts on managed assets, such as rotating local administrator or technician account passwords. When the rotation script updates the corresponding Syncro asset custom field, the Copy menu lets authorized technicians quickly copy the current stored value without searching for it. Copy Fields does not perform password rotation itself.
+
+1. Ensure the `Administrator Password` asset custom field exists if you want to copy it.
+2. Near the top of the userscript, find the MSP configuration variable `TECH_PASSWORD_FIELD`:
+
+   ```js
+   const TECH_PASSWORD_FIELD = 'Tech Password';
+   ```
+
+3. Set it to the exact name (including capitalization) of your MSP's technician password **asset** custom field. Use an empty string (`''`) to omit that option. This is a field name, not a password; never enter the password itself in the script.
+4. Save the script and refresh the Syncro asset detail page. The **Copy** menu uses the configured name as its label and copies that field only when the signed-in technician has access to its value.
+5. If you customize the script, maintain your own fork and adjust the namespace and update/download URLs as described in Installation so upstream updates do not overwrite your configuration.
 
 ### Remote access setup
 
