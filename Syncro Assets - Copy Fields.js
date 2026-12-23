@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Syncro - Copy Asset Fields
 // @namespace    https://texomans.com/
-// @version      1.0.2
-// @description  Copies Administrator Password or Tech Gurus Password from the current Syncro asset.
+// @version      1.0.3
+// @description  Copies Administrator Password or a configurable technician password field from the current Syncro asset.
 // @match        https://*.syncromsp.com/customer_assets/*
 // @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Assets%20-%20Copy%20Fields.js
 // @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Assets%20-%20Copy%20Fields.js
@@ -14,8 +14,12 @@
 (function () {
   'use strict';
 
+  // MSP configuration: use the exact name of your Syncro asset custom field.
+  // Set to an empty string to omit the technician password option.
+  const TECH_PASSWORD_FIELD = 'Tech Password';
+
   const assetPath = /^\/customer_assets\/(\d+)\/?$/;
-  const fields = ['Administrator Password', 'Tech Gurus Password'];
+  const fields = [...new Set(['Administrator Password', TECH_PASSWORD_FIELD.trim()].filter(Boolean))];
   const group = document.createElement('div');
   group.className = 'btn-group';
   group.id = 'tns-asset-copy-passwords';
@@ -56,7 +60,7 @@
   }
 
   function findFieldCell(field, assetDocument, isAvailable) {
-    const cells = assetDocument.querySelectorAll(`td[data-testid="${field}"]`);
+    const cells = assetDocument.querySelectorAll(`td[data-testid="${CSS.escape(field)}"]`);
     for (const cell of cells) {
       if (isAvailable(cell)) return cell;
     }
