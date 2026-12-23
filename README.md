@@ -6,7 +6,7 @@ Independent userscripts that enhance the Syncro MSP web interface. Browse the re
 
 [Install the Associated Assets userscript](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Associated%20Assets.js) (requires Tampermonkey).
 
-Adds an Assets column to the Tickets list. Select an asset name to open its record in a new tab, or select the `+N` count to view all assets linked to a ticket. The Tampermonkey menu provides a column visibility toggle and a manual refresh option.
+Adds an Assets column to the Tickets list. Select an asset name to open its record in a new tab, or select the `+N` count to view all assets linked to a ticket. Open the Tickets list gear icon (**Adjust Table Columns**) to show or hide Assets and drag its handle to move it relative to other columns. The script remembers its position locally in your browser; dragging the grid header is not supported. The Tampermonkey menu also provides a column visibility toggle, a reset-column-position option, and a manual refresh option.
 
 The script uses the existing signed-in Syncro browser session and read-only ticket JSON requests. No API token is required; it does not modify tickets or assets, and it keeps only the associated asset IDs and names in a bounded in-memory cache. Because it integrates with Syncro's web interface rather than a supported public extension API, future Syncro changes may require updates to the script.
 
