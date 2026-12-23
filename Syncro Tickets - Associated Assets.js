@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syncro Tickets - Associated Assets
 // @namespace    https://texomans.com/
-// @version      1.0.0
+// @version      1.0.1
 // @description  Displays linked assets in the Tickets list with a compact expandable asset count.
 // @match        https://*.syncromsp.com/tickets*
 // @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Associated%20Assets.js
@@ -23,6 +23,7 @@
   const CELL_SELECTOR = '[role="gridcell"][data-field="' + FIELD + '"]';
   const WRAPPER_SELECTOR = '[' + OWN + '="content"]';
   const PREF = 'tns-ticket-assets-enabled:' + location.origin;
+  const POSITION_PREF = 'tns-ticket-assets-position:' + location.origin;
   const TTL = 5 * 60 * 1000;
   const MAX_CACHE = 300;
   const MAX_CONCURRENT = 3;
@@ -39,6 +40,10 @@
   let lastApiWarning = 0;
   const rendered = new WeakMap();
   let enabled = GM_getValue(PREF, true) !== false;
+  let columnPosition = validatedPosition(GM_getValue(POSITION_PREF, null));
+  const settingsLists = new WeakSet();
+  let draggingAssets = false;
+  let dropMarker = null;
   let scanTimer = 0;
   let pumpTimer = 0;
   let nextRequestAt = 0;
@@ -389,6 +394,7 @@
         groupable: false,
         aggregable: false,
         pinnable: false,
+        disableReorder: false,
         disableExport: true,
         hideable: true,
         // MUI creates and positions the actual column and empty gridcells.
@@ -398,7 +404,7 @@
       }]);
       // Syncro's actions column is pinned right; appending this new
       // unpinned column naturally places it before that gear visually.
-      // Do not set the native column ordering model or pin other columns.
+      // Saved position is applied separately to our column only.
       return true;
     } catch (error) {
       console.warn('[TNS Associated Assets] Could not register Assets column:', error?.message || error);
@@ -415,6 +421,294 @@
     } catch (error) {
       console.warn('[TNS Associated Assets] Unable to change column visibility:', error?.message || error);
     }
+  }
+
+  // Syncro's Adjust Table Columns modal is a react-beautiful-dnd list. Its
+  // native draggable registry is Syncro-owned: never insert a fake registered
+  // draggable, edit the native column config, or intercept someone else's drag.
+  const NATIVE_HANDLE = '[data-rbd-drag-handle-draggable-id]';
+  const NATIVE_DRAGGABLE = '[data-rbd-draggable-id]';
+  const NATIVE_LIST = '[data-rbd-droppable-id]';
+  const MENU_ROW = '[' + OWN + '="settings-row"]';
+  const MENU_MIME = 'application/x-tns-associated-assets';
+  const KNOWN_FIELDS = {
+    customer: 'customer_business_then_name', contact: 'contact_fullname',
+    issue: 'problem_type', subject: 'subject', tech: 'user_id',
+    status: 'status', type: 'ticket_type_name', priority: 'priority',
+    'last updated': 'updated_at', 'due date': 'due_date',
+    created: 'created_at', sla: 'sla_name', contract: 'contract_name',
+    'site/address': 'address_id', creator: 'creator_name_or_email',
+    invoiced: 'Invoiced', charges: 'Charges', timer: 'Timer',
+    'billing status': 'billing_status', 'billable time': 'total_formatted_billable_time',
+    'ticket tags': 'tag_list', 'response time': 'response_time',
+    'resolution time': 'resolution_time', 'customer tags': 'customer_tag_list',
+    parent: 'parent'
+  };
+
+  function validatedPosition(value) {
+    if (!value || typeof value.field !== 'string' || !value.field ||
+        value.field === FIELD || !['before', 'after'].includes(value.side)) return null;
+    return { field: value.field, side: value.side };
+  }
+
+  function resolveMenuField(label, columns) {
+    const name = normalize(label);
+    // Use the observed native IDs for standard/custom columns, then fall back
+    // to an unambiguous exact header/field match for future Syncro additions.
+    const custom = name.startsWith('custom:') ? clean(label.slice(label.indexOf(':') + 1)) : null;
+    const expected = custom != null ? 'properties_' + custom : KNOWN_FIELDS[name];
+    if (expected && columns.some(col => col.field === expected)) return expected;
+    const matches = columns.filter(col => col.field !== FIELD &&
+      (normalize(col.headerName) === name || normalize(col.field) === name));
+    return matches.length === 1 ? matches[0].field : '';
+  }
+
+  function desiredColumnIndex(columns, position) {
+    if (!position || !columns.some(col => col.field === FIELD)) return -1;
+    const others = columns.filter(col => col.field !== FIELD);
+    const anchor = others.findIndex(col => col.field === position.field);
+    return anchor < 0 ? -1 : anchor + (position.side === 'after' ? 1 : 0);
+  }
+
+  function applySavedPosition(api, force = false) {
+    if (!columnPosition || typeof api?.setColumnIndex !== 'function') return;
+    const columns = ticketColumns(api);
+    if (!columns) return;
+    const index = desiredColumnIndex(columns, columnPosition);
+    if (index < 0 || columns.findIndex(col => col.field === FIELD) === index) return;
+    const registration = findRegistration(api);
+    const now = Date.now();
+    registration.positionAttempts = (registration.positionAttempts || []).filter(time => now - time < 30000);
+    // Controlled native layouts may re-render; avoid a retry loop if the host
+    // refuses a position. A new user drop is allowed immediately.
+    if (!force && (now - (registration.lastPositionAttempt || 0) < 1500 ||
+        registration.positionAttempts.length >= 4)) return;
+    registration.lastPositionAttempt = now;
+    registration.positionAttempts.push(now);
+    try {
+      // Only move our field using the public grid API. Never save/reorder
+      // the native column list directly or manipulate React's state.
+      api.setColumnIndex(FIELD, index);
+    } catch (error) {
+      console.warn('[TNS Associated Assets] Unable to move Assets column:', error?.message || error);
+    }
+  }
+
+  function savePosition(field, side) {
+    const position = validatedPosition({ field, side });
+    if (!position) return;
+    columnPosition = position;
+    GM_setValue(POSITION_PREF, position);
+    if (currentApi) applySavedPosition(currentApi, true);
+    syncColumnSettings();
+    scheduleScan();
+  }
+
+  function directChild(list, el) {
+    while (el && el.parentElement !== list) el = el.parentElement;
+    return el;
+  }
+
+  function getNativeRows(list, columns) {
+    const rows = [];
+    const seen = new Set();
+    for (const handle of list.querySelectorAll(NATIVE_HANDLE)) {
+      const label = handle.getAttribute('data-rbd-drag-handle-draggable-id');
+      const wrapper = handle.closest(NATIVE_DRAGGABLE) || handle.parentElement;
+      const row = directChild(list, wrapper);
+      if (!row || seen.has(row)) continue;
+      seen.add(row);
+      rows.push({ row, label, field: resolveMenuField(label, columns), handle });
+    }
+    return rows;
+  }
+
+  function findColumnSettings(columns) {
+    for (const list of document.querySelectorAll(NATIVE_LIST)) {
+      if (!list.getClientRects().length) continue;
+      const rows = getNativeRows(list, columns);
+      const names = new Set(rows.map(item => normalize(item.label)));
+      // Only target Syncro's ticket-column panel, not other RBD lists.
+      if (names.has('customer') && names.has('subject') &&
+          names.has('status') && (names.has('contact') || names.has('issue'))) {
+        return { list, rows };
+      }
+    }
+    return null;
+  }
+
+  function clearDropMarker() {
+    if (!dropMarker) return;
+    dropMarker.row.classList.remove('tns-ta-drop-before', 'tns-ta-drop-after');
+    dropMarker = null;
+  }
+
+  function moveMenuRow(row, list, rows) {
+    const anchor = columnPosition && rows.find(item => item.field === columnPosition.field);
+    const next = anchor ? (columnPosition.side === 'before'
+      ? anchor.row : anchor.row.nextElementSibling) : null;
+    if (next === row) return;
+    if (row.parentElement !== list || row.nextElementSibling !== next) list.insertBefore(row, next);
+  }
+
+  function keyboardMove(row, key) {
+    const list = row.parentElement;
+    const columns = currentApi && ticketColumns(currentApi);
+    if (!list || !columns) return;
+    const rows = getNativeRows(list, columns).filter(item => item.field);
+    if (!rows.length) return;
+    if (key === 'Home') return savePosition(rows[0].field, 'before');
+    if (key === 'End') return savePosition(rows[rows.length - 1].field, 'after');
+    const siblings = [...list.children];
+    const index = siblings.indexOf(row);
+    if (key === 'ArrowUp') {
+      const previous = rows.filter(item => siblings.indexOf(item.row) < index).pop();
+      if (previous) savePosition(previous.field, 'before');
+    } else if (key === 'ArrowDown') {
+      const next = rows.find(item => siblings.indexOf(item.row) > index);
+      if (next) savePosition(next.field, 'after');
+    }
+  }
+
+  function createSettingsRow(sample) {
+    const row = make('div', 'settings-row');
+    row.className = 'tns-ta-settings-row';
+    // Match the measured native item height and inherit the site's theme.
+    const height = sample?.getBoundingClientRect().height;
+    if (height >= 16 && height <= 50) row.style.minHeight = height + 'px';
+    const checkbox = document.createElement('button');
+    checkbox.type = 'button';
+    checkbox.className = 'tns-ta-settings-check';
+    checkbox.setAttribute('role', 'checkbox');
+    checkbox.title = 'Show or hide the Associated Assets column';
+    const checkIcon = document.createElement('i');
+    checkIcon.setAttribute('aria-hidden', 'true');
+    checkbox.append(checkIcon, document.createTextNode('Assets'));
+    checkbox.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      setEnabled(!enabled);
+    });
+
+    const handle = document.createElement('button');
+    handle.type = 'button';
+    handle.className = 'tns-ta-settings-handle';
+    handle.draggable = true;
+    handle.setAttribute('aria-label', 'Move Assets column; drag or use arrow, Home and End keys');
+    handle.title = 'Drag to move Assets (or focus and use ↑ / ↓)';
+    const bars = document.createElement('i');
+    bars.className = 'far fa-fw fa-bars grey-icon';
+    bars.setAttribute('aria-hidden', 'true');
+    handle.appendChild(bars);
+    handle.addEventListener('dragstart', event => {
+      if (!event.dataTransfer) return;
+      draggingAssets = true;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData(MENU_MIME, 'assets');
+      // Firefox requires a text item for HTML5 drag initiation.
+      event.dataTransfer.setData('text/plain', 'Assets');
+      row.classList.add('tns-ta-settings-dragging');
+      event.stopPropagation();
+    });
+    handle.addEventListener('dragend', () => {
+      draggingAssets = false;
+      row.classList.remove('tns-ta-settings-dragging');
+      clearDropMarker();
+      scheduleScan();
+    });
+    handle.addEventListener('keydown', event => {
+      if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault(); event.stopPropagation();
+      keyboardMove(row, event.key);
+      handle.focus();
+    });
+    row.append(checkbox, handle);
+    return row;
+  }
+
+  function ownDragTarget(event, list) {
+    const columns = currentApi && ticketColumns(currentApi);
+    if (!columns || !draggingAssets) return null;
+    const target = event.target.nodeType === 1 ? event.target : event.target.parentElement;
+    if (!target || target.closest(MENU_ROW)) return null;
+    const rows = getNativeRows(list, columns).filter(item => item.field);
+    const wrapper = target.closest(NATIVE_DRAGGABLE);
+    const entry = rows.find(item => item.row === directChild(list, wrapper || target));
+    if (!entry) return null;
+    const rect = entry.row.getBoundingClientRect();
+    return { row: entry.row, field: entry.field, side: event.clientY < rect.top + rect.height / 2 ? 'before' : 'after' };
+  }
+
+  function installListHandlers(list) {
+    if (settingsLists.has(list)) return;
+    settingsLists.add(list);
+    list.addEventListener('dragover', event => {
+      if (!draggingAssets) return;
+      const target = ownDragTarget(event, list);
+      if (!target) { clearDropMarker(); return; }
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      if (dropMarker?.row !== target.row || dropMarker?.side !== target.side) {
+        clearDropMarker();
+        target.row.classList.add('tns-ta-drop-' + target.side);
+        dropMarker = target;
+      }
+    }, true);
+    list.addEventListener('drop', event => {
+      if (!draggingAssets) return;
+      const target = ownDragTarget(event, list);
+      event.preventDefault();
+      event.stopPropagation();
+      draggingAssets = false;
+      clearDropMarker();
+      list.querySelector(MENU_ROW)?.classList.remove('tns-ta-settings-dragging');
+      if (target) savePosition(target.field, target.side);
+    }, true);
+    list.addEventListener('dragleave', event => {
+      if (draggingAssets && !list.contains(event.relatedTarget)) clearDropMarker();
+    });
+  }
+
+  function removeSettingsRows() {
+    for (const row of document.querySelectorAll(MENU_ROW)) row.remove();
+    draggingAssets = false;
+    clearDropMarker();
+  }
+
+  function syncColumnSettings() {
+    const columns = currentApi && ticketColumns(currentApi);
+    if (!columns || nativeAssetColumn(columns) || !isList()) {
+      removeSettingsRows();
+      return;
+    }
+    const match = findColumnSettings(columns);
+    if (!match) { removeSettingsRows(); return; }
+    const { list, rows } = match;
+    for (const duplicate of document.querySelectorAll(MENU_ROW)) {
+      if (duplicate.parentElement !== list) duplicate.remove();
+    }
+    let row = list.querySelector(MENU_ROW);
+    if (!row) row = createSettingsRow(rows[0]?.row);
+    const checkbox = row.querySelector('[role="checkbox"]');
+    checkbox.setAttribute('aria-checked', String(enabled));
+    checkbox.querySelector('i').className = enabled ? 'far fa-square-check' : 'far fa-square';
+    installListHandlers(list);
+    if (!draggingAssets) moveMenuRow(row, list, rows);
+  }
+
+  function setEnabled(show) {
+    enabled = Boolean(show);
+    GM_setValue(PREF, enabled);
+    if (!enabled) {
+      closePopup();
+      if (currentApi) setColumnVisibility(currentApi, false);
+      clearCache();
+    } else {
+      const match = findTicketGrid();
+      if (match) setColumnVisibility(match.api, true);
+    }
+    scan();
   }
 
   function ticketIdForCell(cell, api) {
@@ -467,17 +761,27 @@
     if (!isList()) {
       currentGrid = null;
       currentApi = null;
+      removeSettingsRows();
       cleanup(used);
       return;
     }
-    if (enabled) {
-      const match = findTicketGrid();
-      if (match) {
-        currentGrid = match.grid;
-        currentApi = match.api;
-        const columns = ticketColumns(currentApi);
-        if (columns && registerColumn(currentApi, columns)) prepareGrid(currentGrid, currentApi, used);
-      } else if (document.querySelector('[role="treegrid"],[role="grid"]') && Date.now() - lastApiWarning > 30000) {
+    // Locate the grid even while hidden so the gear checkbox can re-enable
+    // the custom column without fetching any ticket data.
+    const match = findTicketGrid();
+    if (match) {
+      currentGrid = match.grid;
+      currentApi = match.api;
+      const columns = ticketColumns(currentApi);
+      if (enabled && columns && registerColumn(currentApi, columns)) {
+        applySavedPosition(currentApi);
+        prepareGrid(currentGrid, currentApi, used);
+      }
+      syncColumnSettings();
+    } else {
+      currentGrid = null;
+      currentApi = null;
+      removeSettingsRows();
+      if (document.querySelector('[role="treegrid"],[role="grid"]') && Date.now() - lastApiWarning > 30000) {
         lastApiWarning = Date.now();
         console.warn('[TNS Associated Assets] Ticket grid API unavailable; no columns were changed.');
       }
@@ -500,7 +804,7 @@
   }
 
   const style = make('style', 'style');
-  style.dataset.tnsVersion = '1.0.0';
+  style.dataset.tnsVersion = '1.0.1-beta.1';
   style.textContent = `
     [data-field="${FIELD}"][role="gridcell"] { display: flex; align-items: center; }
     [${OWN}="content"] { min-width: 0; max-width: 100%; width: 100%; white-space: nowrap; overflow: hidden; }
@@ -511,21 +815,31 @@
     [${OWN}="popup"] { position: fixed; z-index: 2147483000; min-width: 180px; max-width: min(320px, calc(100vw - 16px)); max-height: min(320px, calc(100vh - 16px)); overflow: auto; padding: 9px 12px; border: 1px solid currentColor; border-radius: 5px; box-shadow: 0 4px 14px #0004; }
     [${OWN}="popup"] a { display: block; padding: 5px 0; overflow-wrap: anywhere; }
     .tns-ta-popup-heading { font-weight: 600; padding-bottom: 5px; border-bottom: 1px solid currentColor; margin-bottom: 3px; }
+    .tns-ta-settings-row { display: flex; align-items: center; justify-content: space-between; padding: 0; min-height: 22px; }
+    .tns-ta-settings-check,.tns-ta-settings-handle { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; margin: 0; line-height: inherit; cursor: pointer; }
+    .tns-ta-settings-check { text-align: left; display: inline-flex; align-items: center; gap: 2px; }
+    .tns-ta-settings-handle { cursor: grab; display: inline-flex; align-items: center; }
+    .tns-ta-settings-handle:active { cursor: grabbing; }
+    .tns-ta-settings-dragging { opacity: .55; }
+    .tns-ta-drop-before { box-shadow: inset 0 2px #5799e3 !important; }
+    .tns-ta-drop-after { box-shadow: inset 0 -2px #5799e3 !important; }
   `;
   document.head.appendChild(style);
 
-  GM_registerMenuCommand('Toggle Associated Assets column', () => {
-    enabled = !enabled;
-    GM_setValue(PREF, enabled);
-    if (!enabled) {
-      closePopup();
-      if (currentApi) setColumnVisibility(currentApi, false);
-      clearCache();
-    } else {
-      const match = findTicketGrid();
-      if (match) setColumnVisibility(match.api, true);
+  GM_registerMenuCommand('Toggle Associated Assets column', () => setEnabled(!enabled));
+  GM_registerMenuCommand('Reset Associated Assets column position', () => {
+    columnPosition = null;
+    GM_setValue(POSITION_PREF, null);
+    // With no anchor, return to the final unpinned position before the
+    // pinned actions gear. Move only our own column.
+    if (currentApi && typeof currentApi.setColumnIndex === 'function') {
+      const columns = ticketColumns(currentApi);
+      if (columns?.some(col => col.field === FIELD)) {
+        try { currentApi.setColumnIndex(FIELD, columns.length - 1); } catch (_) {}
+      }
     }
-    scan();
+    syncColumnSettings();
+    scheduleScan();
   });
   GM_registerMenuCommand('Refresh Associated Assets', () => { if (enabled) { clearCache(); scan(); } });
 
@@ -547,13 +861,13 @@
     const relevant = records.some(record => {
       if (record.target.nodeType === 1 && record.target.closest(OWN_SELECTOR)) return false;
       if (record.type === 'attributes') return true;
-      if ([...record.removedNodes].some(node => node.nodeType === 1 && node.matches(WRAPPER_SELECTOR))) return true;
+      if ([...record.removedNodes].some(node => node.nodeType === 1 && node.matches(WRAPPER_SELECTOR + ',' + MENU_ROW))) return true;
       const nodes = [...record.addedNodes, ...record.removedNodes];
       return nodes.some(node => node.nodeType !== 1 || !node.hasAttribute(OWN));
     });
     if (relevant) scheduleScan();
   });
-  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-id', 'data-field', 'aria-colindex'] });
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-id', 'data-field', 'aria-colindex', 'data-rbd-draggable-id', 'data-rbd-droppable-id'] });
   setInterval(() => { if (!document.hidden) scheduleScan(); }, 3000);
   scan();
 })();
