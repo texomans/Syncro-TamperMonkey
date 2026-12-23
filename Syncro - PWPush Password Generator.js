@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syncro - PWPush Password Generator
 // @namespace    https://texomans.com/
-// @version      1.0.9
+// @version      1.0.10
 // @description  Generate or share existing passwords securely through PWPush from Syncro; copy links or insert rich-text ticket replies.
 // @match        https://*.syncromsp.com/*
 // @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20PWPush%20Password%20Generator.js
@@ -16,7 +16,8 @@
 /*
  * COMMUNITY SETUP (edit for your MSP):
  * 1. In Syncro, create a plain-text CUSTOMER custom field named
- *    "TNS Secure Share API Key" (or change FIELD_NAME below).
+ *    "Secure Share API Key" (or change FIELD_NAME below).
+ *    Existing TNS-prefixed fields remain supported only if the new field is absent.
  * 2. On your MSP's own customer record, populate that field with a
  *    valid Password Pusher API token. NEVER put the token in this script.
  * 3. Update CUSTOMER_ID from your Syncro /customers/123 URL,
@@ -36,7 +37,8 @@
 
     // MSP configuration: edit these values to use your own instance.
     const CUSTOMER_ID = 4409721;
-    const FIELD_NAME = 'TNS Secure Share API Key';
+    const FIELD_NAME = 'Secure Share API Key';
+    const LEGACY_FIELD_NAME = 'TNS Secure Share API Key';
     const PW_HOST = 'secureshare.texomans.com';
     const COMPANY_NAME = 'Texoma Network Solutions';
     const PW_BASE = 'https://' + PW_HOST;
@@ -68,30 +70,31 @@
     }
 
     function findNestedProperty(obj, target, depth = 0, seen = new WeakSet()) {
-        if (!obj || typeof obj !== 'object' || depth > 12 || seen.has(obj)) return '';
+        if (!obj || typeof obj !== 'object' || depth > 12 || seen.has(obj)) return { found: false, value: '' };
         seen.add(obj);
-        if (Object.prototype.hasOwnProperty.call(obj, target)) {
-            const value = obj[target];
-            if (typeof value === 'string') return value.trim();
-            if (value && typeof value.value === 'string') return value.value.trim();
+        let found = Object.prototype.hasOwnProperty.call(obj, target);
+        if (found) {
+            const rawValue = obj[target];
+            const value = typeof rawValue === 'string' ? rawValue.trim()
+                : typeof rawValue?.value === 'string' ? rawValue.value.trim() : '';
+            if (value) return { found: true, value };
         }
         for (const item of Object.values(obj)) {
             if (!item || typeof item !== 'object') continue;
             const result = findNestedProperty(item, target, depth + 1, seen);
-            if (result) return result;
+            if (result.value) return result;
+            found = found || result.found;
         }
-        return '';
+        return { found, value: '' };
     }
 
-    function fieldFromHtmlDocument(doc) {
-        // Syncro customer custom fields are rendered as:
-        // <div class="col-md-6 mbm">
-        //   <p class="table-entry-head-wrap">FIELD_NAME (your custom field label)</p>
-        //   API_VALUE
-        // </div>
-        // The API value can be a TEXT NODE, not an input or a table cell.
+    function lookupField(doc, fieldName) {
+        // Syncro renders customer custom fields as labels and sibling text,
+        // or may expose them in a table cell or embedded React props.
+        let found = false;
         for (const heading of doc.querySelectorAll('p.table-entry-head-wrap')) {
-            if (cleanText(heading.textContent) !== FIELD_NAME) continue;
+            if (cleanText(heading.textContent) !== fieldName) continue;
+            found = true;
             const block = heading.closest('div.col-md-6') || heading.parentElement;
             if (!block) continue;
 
@@ -104,43 +107,53 @@
                     siblingText += ' ' + node.textContent;
                 }
             }
-            if (siblingText.trim()) return siblingText.trim();
+            if (siblingText.trim()) return { found: true, value: siblingText.trim() };
 
             const input = block.querySelector('input, textarea');
             if (input) {
                 const value = input.value || input.getAttribute('value');
-                if (value && value.trim()) return value.trim();
+                if (value && value.trim()) return { found: true, value: value.trim() };
             }
 
             const copy = block.cloneNode(true);
             copy.querySelector('p.table-entry-head-wrap')?.remove();
             copy.querySelectorAll('button,script,style').forEach(el => el.remove());
             const fallback = cleanText(copy.textContent);
-            if (fallback) return fallback;
+            if (fallback) return { found: true, value: fallback };
         }
 
-        // Retain compatibility if Syncro ever moves this field into its
-        // React props or a table cell, like its asset custom fields.
-        const tableCell = doc.querySelector(`td[data-testid="${FIELD_NAME}"]`);
-        if (tableCell && tableCell.textContent.trim()) return tableCell.textContent.trim();
+        for (const tableCell of doc.querySelectorAll('td[data-testid]')) {
+            if (tableCell.getAttribute('data-testid') !== fieldName) continue;
+            found = true;
+            if (tableCell.textContent.trim()) return { found: true, value: tableCell.textContent.trim() };
+        }
 
         for (const node of doc.querySelectorAll('[data-react-props], [data-props]')) {
             const raw = node.getAttribute('data-react-props') || node.getAttribute('data-props') || '';
-            if (!raw.includes(FIELD_NAME)) continue;
+            if (!raw.includes(fieldName)) continue;
             try {
-                const value = findNestedProperty(JSON.parse(raw), FIELD_NAME);
-                if (value) return value;
+                const result = findNestedProperty(JSON.parse(raw), fieldName);
+                if (result.value) return result;
+                found = found || result.found;
             } catch (_) {
                 // Ignore unrelated non-JSON props.
             }
         }
-        return '';
+        return { found, value: '' };
+    }
+
+    function fieldFromHtmlDocument(doc) {
+        const preferred = lookupField(doc, FIELD_NAME);
+        // Keep older installations working during migration. An empty new
+        // field is intentional/invalid, not permission to use an old token.
+        if (preferred.found || FIELD_NAME !== 'Secure Share API Key') return preferred.value;
+        return lookupField(doc, LEGACY_FIELD_NAME).value;
     }
 
 
     // Diagnostic data is deliberately allowlisted. Never copy raw responses,
     // request bodies, Authorization headers, passwords, or passphrases.
-    const SCRIPT_VERSION = '1.0.9';
+    const SCRIPT_VERSION = '1.0.10';
 
     function diagnosticError(step, code, message, facts = {}) {
         const error = new Error(message);

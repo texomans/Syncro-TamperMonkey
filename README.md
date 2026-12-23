@@ -39,7 +39,7 @@ The version numbers below reflect the current versions in this repository. Each 
 | Script | Version | Description and usage |
 | --- | --- | --- |
 | **Chat - Ticket Note Helper** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Chat%20-%20Ticket%20Note%20Helper.js) | 1.0.2 | Adds **Copy Transcript** and **Ticket Note → ChatGPT** on Syncro Chat. Copies the selected conversation or prepares a structured Issue / Details / Actions / Status prompt and opens a clean ChatGPT tab. Paste the prompt manually, review the resulting note and add it to the ticket yourself. |
-| **PWPush Password Generator** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20PWPush%20Password%20Generator.js) | 1.0.9 | Adds **Generate Password** to the global and ticket New menus, with a Tampermonkey menu fallback. Generates a configurable password or shares an existing password unchanged using your Password Pusher instance. Creates an expiring, view-limited link; enforces retrieval confirmation and supports an optional unlock passphrase. Defaults: 24 characters (generated passwords), seven days and three views. Copy the link or insert a formatted ticket update without submitting it. **Requires [MSP-specific setup](#password-pusher-setup).** |
+| **PWPush Password Generator** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20PWPush%20Password%20Generator.js) | 1.0.10 | Adds **Generate Password** to the global and ticket New menus, with a Tampermonkey menu fallback. Generates a configurable password or shares an existing password unchanged using your Password Pusher instance. Creates an expiring, view-limited link; enforces retrieval confirmation and supports an optional unlock passphrase. Defaults: 24 characters (generated passwords), seven days and three views. Copy the link or insert a formatted ticket update without submitting it. **Requires [MSP-specific setup](#password-pusher-setup).** |
 
 ### Assets, remote access and RMM
 
@@ -66,7 +66,7 @@ The version numbers below reflect the current versions in this repository. Each 
 This script is preconfigured for the author's MSP. **Configure your own instance before enabling or using it.**
 
 1. Run Password Pusher (open-source edition with API v2) and obtain a valid API token for your authorized account.
-2. Create a plain-text **customer** custom field in Syncro named `TNS Secure Share API Key`, or choose your own name and update `FIELD_NAME`.
+2. Create a plain-text **customer** custom field in Syncro named `Secure Share API Key`, or choose your own name and update `FIELD_NAME`. If upgrading from an older version, rename your existing `TNS Secure Share API Key` field rather than creating a duplicate. The old label is supported as a migration fallback only when the generic field is absent; if the generic field exists but is empty, the script reports a missing/empty key.
 3. On your MSP's own customer record, populate the field with your API token. Restrict who can view the field; it is plaintext. Never hardcode the token in the source, commit it to Git, or send it to a customer.
 4. Edit `CUSTOMER_ID` (your own MSP customer record ID), `FIELD_NAME`, `PW_HOST` (your PWPush hostname only), and `COMPANY_NAME`.
 5. Change the userscript's `@connect` permission to your own PWPush host. If using a customized fork, also change the update/download URLs and namespace as described above.
