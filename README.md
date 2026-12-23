@@ -1,16 +1,95 @@
 # Syncro Tampermonkey
 
-Independent userscripts that enhance the Syncro MSP web interface. Browse the repository for additional scripts; these are not official Syncro or Cloudflare products.
+Independent userscripts maintained by Texoma Network Solutions to enhance the Syncro MSP web interface. Install only the scripts you need. These are community enhancements, not official Syncro or Cloudflare products.
 
-## Syncro Tickets - Associated Assets
+## Installation
 
-[Install the Associated Assets userscript](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Associated%20Assets.js) (requires Tampermonkey).
+1. Install the [Tampermonkey browser extension](https://www.tampermonkey.net/) on a supported browser.
+2. Choose an **Install** link below. Review the source and requested permissions before enabling it. If your browser displays the raw JavaScript rather than the install prompt, copy the entire file into a new Tampermonkey script and save it.
+3. For scripts that require custom fields, external services or tenant configuration, follow the setup notes before use.
+4. Refresh the relevant Syncro page. Most scripts activate only on the pages they support.
 
-Adds an Assets column to the Tickets list. Select an asset name to open its record in a new tab, or select the `+N` count to view all assets linked to a ticket. Open the Tickets list gear icon (**Adjust Table Columns**) to show or hide Assets and drag its handle to move it relative to other columns. The script remembers its position locally in your browser; dragging the grid header is not supported. The Tampermonkey menu also provides a column visibility toggle, a reset-column-position option, and a manual refresh option.
+Each script maintains its own version and update/download URLs in its userscript header. Install from the repository you want to receive updates from; do not install both copies of the same script. If you customize a script for your MSP, maintain your own fork and adjust the namespace and update/download URLs so upstream updates do not overwrite your configuration.
 
-The script uses the existing signed-in Syncro browser session and read-only ticket JSON requests. No API token is required; it does not modify tickets or assets, and it keeps only the associated asset IDs and names in a bounded in-memory cache. Because it integrates with Syncro's web interface rather than a supported public extension API, future Syncro changes may require updates to the script.
+## Available scripts
 
-### Rate limiting and availability disclaimer
+The version numbers below reflect the current versions in this repository. Each entry links to the corresponding raw userscript.
+
+### Navigation and appearance
+
+| Script | Version | Description and usage |
+| --- | --- | --- |
+| **All Reminders Menu Link** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20All%20Reminders%20Menu%20Link.js) | 1.0.1 | Adds **All Reminders** immediately below **New Reminder** in the Syncro user menu. Opens the existing `/reminders` page; no configuration required. |
+| **Custom Top Navigation Colors** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20Custom%20Top%20Navigation%20Colors.js) | 1.1.9 | Recolors the upper and lower navigation bars, dividers, menus and hover states using a charcoal-gray palette. Includes responsive/mobile navigation behavior. Customize `TOP_BAR_COLOR`, `DIVIDER_COLOR` and `BOTTOM_BAR_COLOR` near the top of the script. Install only one navigation-color variant. |
+| **Custom Top Navigation Colors (Dark Blue)** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20Custom%20Top%20Navigation%20Colors%20%28Dark%20Blue%29.js) | 1.1.3 | Alternative dark-blue navigation palette, including dropdowns and hover states. Edit the five color constants at the top of the script if desired. Use instead of, not alongside, the standard navigation-color script. |
+| **HTML Content Dark Mode** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20HTML%20Content%20Dark%20Mode.js) | 1.0.3 | Makes incoming rich-text/HTML comments on Tickets and Leads readable when Syncro's dark theme is active. Restyles text, backgrounds, borders and links while preserving image content and leaving editable comments alone. |
+
+### Ticket workflow
+
+| Script | Version | Description and usage |
+| --- | --- | --- |
+| **Associated Assets** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Associated%20Assets.js) | 1.0.1 | Adds a movable **Assets** column to the Tickets list. Click a linked asset to open it, or use `+N` to see the full list when a ticket has multiple assets. In the gear menu (**Adjust Table Columns**), toggle or drag Assets; its position is remembered locally. Grid-header dragging is not supported. The Tampermonkey menu includes visibility, reset-position and refresh controls. See [rate limiting and availability](#rate-limiting-and-availability-disclaimer). |
+| **ChatGPT Ticket Helper** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20ChatGPT%20Ticket%20Helper.js) | 1.3.1 | Adds a panel on ticket details with quick requests for summaries, next steps, troubleshooting and public-note drafting, plus a custom prompt. Can include a page snapshot, comments, private notes and a linked Syncro Chat transcript. Optionally asks ChatGPT to retrieve live data through `@Syncro` (requires a connected, authorized Syncro app in ChatGPT); the snapshot can serve as fallback. Copy the prompt or open a clean ChatGPT tab, then paste it yourself. Ready → Public Note / Private Note prepares and focuses the chosen Syncro editor; you paste, review and submit manually. Review the included context before sharing; private notes can be included by default. |
+| **Copy Toolbar and Sticky Header** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Copy%20Toolbar%20and%20Sticky%20Header.js) | 1.2.1 | Adds Copy URL, Copy Ticket and Copy Details buttons, plus a dropdown for customer, contact, phone, mobile, email and address. Adds collapsible sticky desktop headers to ticket and asset detail pages, accounting for notifications/reminders and Guided Resolution. Sticky behavior is disabled at viewport widths of 900 px or less; ticket copy tools remain available. |
+| **Customer Quick Links** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Customer%20Quick%20Links.js) | 1.0.4 | Adds a ticket-page menu with shortcuts to the current customer's Customer Page, All Tickets, Assets and End Users. Opens links in new tabs and tries to discover the customer's native links when needed. |
+| **Duration Helper** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Duration%20Helper.js) | 1.1.6 | Adds hour/minute presets (15m, 30m, 45m, 1h, 1.5h and 2h) and custom duration controls to the Labor Log modal and ticket Comment form. Calculates the end time from the existing start time. Review duration/date and billing before submitting. Original author: [Nick F](https://github.com/esperto/Syncro-TamperMonkey). |
+
+### Chat and secure sharing
+
+| Script | Version | Description and usage |
+| --- | --- | --- |
+| **Chat - Ticket Note Helper** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Chat%20-%20Ticket%20Note%20Helper.js) | 1.0.2 | Adds **Copy Transcript** and **Ticket Note → ChatGPT** on Syncro Chat. Copies the selected conversation or prepares a structured Issue / Details / Actions / Status prompt and opens a clean ChatGPT tab. Paste the prompt manually, review the resulting note and add it to the ticket yourself. |
+| **PWPush Password Generator** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20PWPush%20Password%20Generator.js) | 1.0.9 | Adds **Generate Password** to the global and ticket New menus, with a Tampermonkey menu fallback. Generates a configurable password or shares an existing password unchanged using your Password Pusher instance. Creates an expiring, view-limited link; enforces retrieval confirmation and supports an optional unlock passphrase. Defaults: 24 characters (generated passwords), seven days and three views. Copy the link or insert a formatted ticket update without submitting it. **Requires [MSP-specific setup](#password-pusher-setup).** |
+
+### Assets, remote access and RMM
+
+| Script | Version | Description and usage |
+| --- | --- | --- |
+| **RustDesk Remote Access** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20RustDesk%20Remote%20Access.js) | 2.0.6 | Adds RustDesk launch controls on asset details, Assets & RMM, tickets, chat, customer asset tables and RMM Alerts when the asset has a valid `RustDesk Link` custom field. Uses the configured URL (HTTP(S) or `rustdesk://`); requires working RustDesk infrastructure and the appropriate client/launch handler. On supported desktop clicks, the temporary launch tab closes automatically; mobile navigation uses normal browser behavior. |
+| **Take Control Remote Access** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20Take%20Control%20Remote%20Access.js) | 1.0.1 | Adds Take Control launch controls on the same Syncro surfaces as RustDesk. Requires an asset custom field named `Take Control Link` containing a valid `mspasp://` endpoint link and a working Take Control client/viewer registered to handle that protocol. Does not provision or install remote-access agents. |
+| **Assets - Copy Fields** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Assets%20-%20Copy%20Fields.js) | 1.0.2 | Adds a copy menu to the asset detail page for the `Administrator Password` and `Tech Gurus Password` custom fields. Requires that the named fields exist and that the signed-in technician can read them. Copies the selected field to the clipboard using the current asset, with an authenticated Overview fetch if needed. Treat copied values as sensitive. |
+| **Assets - Online Filter and Select** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Assets%20-%20Online%20Filter%20and%20Select.js) | 1.1.4 | Adds a live online/total count and Online Only / Show All and Select Online / Deselect Online controls on Assets & RMM. Works with the currently loaded asset rows and Syncro's actual checkboxes for native Bulk Actions. Review the selection before any bulk operation; it does not automatically execute actions. |
+| **RMM Alerts - Hide Ticketed Alerts** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20RMM%20Alerts%20-%20Hide%20Ticketed%20Alerts.js) | 1.0.3 | Hides alert rows that already link to an existing ticket. **Show Ticketed Alerts** restores them; the script excludes hidden alert checkboxes from normal bulk selection while hidden. Does not close, delete or acknowledge alerts. |
+
+### Utilities and fixes
+
+| Script | Version | Description and usage |
+| --- | --- | --- |
+| **WAV Download Fix** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20WAV%20Download%20Fix.js) | 1.1.4 | Intercepts Syncro attachment download links, validates WAV content and offers a **Save WAV** action with the correct file extension/audio type. Non-WAV links return to native handling; Tampermonkey also offers Save WAV from attachment link. Downloads use the authenticated browser session, not an external conversion service. **Requires [tenant configuration](#wav-download-setup).** |
+| **Registry Editor Scroll Fix** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Registry%20Editor%20Scroll%20Fix.js) | 1.2.3 | Restores independent vertical scrolling in Syncro Live's registry tree and values panes. Constrains their layout to the available viewport; does not edit registry values. |
+| **Scripts - Expandable Descriptions** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Scripts%20-%20Truncate%20Descriptions.js) | 1.0.2 | Collapses long script-library descriptions to one line and adds a per-row expand/collapse control when the description overflows. Keeps short descriptions unchanged; does not edit or truncate the saved script text. |
+
+## Configuration and prerequisites
+
+### Password Pusher setup
+
+This script is preconfigured for the author's MSP. **Configure your own instance before enabling or using it.**
+
+1. Run Password Pusher (open-source edition with API v2) and obtain a valid API token for your authorized account.
+2. Create a plain-text **customer** custom field in Syncro named `TNS Secure Share API Key`, or choose your own name and update `FIELD_NAME`.
+3. On your MSP's own customer record, populate the field with your API token. Restrict who can view the field; it is plaintext. Never hardcode the token in the source, commit it to Git, or send it to a customer.
+4. Edit `CUSTOMER_ID` (your own MSP customer record ID), `FIELD_NAME`, `PW_HOST` (your PWPush hostname only), and `COMPANY_NAME`.
+5. Change the userscript's `@connect` permission to your own PWPush host. If using a customized fork, also change the update/download URLs and namespace as described above.
+6. Test with a non-sensitive example. Keep generated passwords and existing passwords out of ticket notes; share the expiring link instead. If an unlock passphrase is configured, provide it to the recipient separately.
+
+### Remote access setup
+
+- RustDesk: create/populate the asset custom field `RustDesk Link` with the correct authorized device-specific launch URL.
+- Take Control: create/populate the asset custom field `Take Control Link` with the valid device-specific Take Control protocol link.
+- The scripts add browser launch controls only; configure and deploy the appropriate remote-access products, clients, permissions and security controls separately. Only launch sessions for devices you are authorized to support.
+- Asset links may be retrieved from the authenticated Syncro asset page when not available in the current view.
+
+### WAV download setup
+
+The current script is scoped to the author's specific Syncro account. Other MSPs must replace both the `@match` host and the `ORIGIN` constant with their own exact Syncro account origin (HTTPS). The script deliberately validates same-origin attachment download URLs. Do not broaden that validation to arbitrary third-party links.
+
+### ChatGPT and clipboard privacy
+
+The ChatGPT helpers copy prompts to the clipboard and can open ChatGPT; they do not automatically paste or submit prompts or publish ticket notes. The Ticket Helper's live-data option depends on a separately connected and authorized Syncro app in ChatGPT. Browser snapshots and chat transcripts can contain customer data, internal notes and other confidential information. Review/redact copied content, deselect sources you do not need, and follow your MSP's and customers' data-handling policies. Verify AI-generated notes before sharing or submitting them. Copy Fields, PWPush and ticket copy tools may also place sensitive content on the clipboard; use authorized access and avoid unintended disclosure through clipboard history or synchronization.
+
+## Rate limiting and availability disclaimer
+
+The Associated Assets script uses the existing signed-in Syncro browser session and read-only ticket JSON requests. No API token is required; it does not modify tickets or assets, and it keeps only associated asset IDs and names in a bounded in-memory cache. Some other scripts also retrieve data using the signed-in browser session. These are browser integrations rather than a supported public extension API, so future Syncro changes may require updates.
 
 This userscript generates additional authenticated requests to Syncro when retrieving uncached associated assets. It uses viewport-based loading, a maximum of three concurrent requests, spacing between requests, a five-minute in-memory success cache, manual retry for individual failures, and honors HTTP 429 `Retry-After` instructions.
 
@@ -19,3 +98,7 @@ Syncro and/or its upstream Cloudflare infrastructure control their own rate-limi
 If you encounter a rate limit, challenge, or temporary block, stop issuing requests, allow the prescribed cooldown to expire, and disable the userscript if necessary. Contact Syncro Support if access problems persist. Do not attempt to bypass the vendor's rate limits or security controls.
 
 Use third-party userscripts at your own discretion and test them in your environment before deploying them to other technicians.
+
+## Support and feedback
+
+If a script stops working, first check that you are on a supported page, have the required configuration and permissions, and are running the current version. Temporarily disable the script and refresh to isolate issues. Report reproducible problems with the script name/version, browser and Tampermonkey version, affected Syncro page, and sanitized screenshots or console output. Do not include API keys, passwords, secure sharing/remote-access links, customer records, or unredacted ticket/chat content in public reports.
