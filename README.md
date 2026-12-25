@@ -34,6 +34,7 @@ The version numbers below reflect the current versions in this repository. Each 
 | **Copy Toolbar and Sticky Header** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Copy%20Toolbar%20and%20Sticky%20Header.js) | 1.2.1 | Adds Copy URL, Copy Ticket and Copy Details buttons, plus a dropdown for customer, contact, phone, mobile, email and address. Adds collapsible sticky desktop headers to ticket and asset detail pages, accounting for notifications/reminders and Guided Resolution. Sticky behavior is disabled at viewport widths of 900 px or less; ticket copy tools remain available. |
 | **Customer Quick Links** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Customer%20Quick%20Links.js) | 1.0.4 | Adds a ticket-page menu with shortcuts to the current customer's Customer Page, All Tickets, Assets and End Users. Opens links in new tabs and tries to discover the customer's native links when needed. |
 | **Duration Helper** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Duration%20Helper.js) | 1.1.6 | Adds hour/minute presets (15m, 30m, 45m, 1h, 1.5h and 2h) and custom duration controls to the Labor Log modal and ticket Comment form. Calculates the end time from the existing start time. Review duration/date and billing before submitting. Original author: [Nick F](https://github.com/esperto/Syncro-TamperMonkey). |
+| **My Ticket Timers** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro-Tickets-My-Ticket-Timers.user.js) | 1.0.0 | Adds **Resume**, **Pause**, and **Pin** to Syncro’s existing stopwatch dropdown. See [My Ticket Timers setup](#my-ticket-timers-setup). |
 
 ### Chat and secure sharing
 
@@ -61,6 +62,14 @@ The version numbers below reflect the current versions in this repository. Each 
 | **Scripts - Expandable Descriptions** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Scripts%20-%20Truncate%20Descriptions.js) | 1.0.2 | Collapses long script-library descriptions to one line and adds a per-row expand/collapse control when the description overflows. Keeps short descriptions unchanged; does not edit or truncate the saved script text. |
 
 ## Configuration and prerequisites
+
+### My Ticket Timers setup
+
+1. [Install My Ticket Timers in Tampermonkey](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro-Tickets-My-Ticket-Timers.user.js) and reload Syncro.
+2. Open Syncro’s stopwatch dropdown. Click **Resume** on a paused timer or **Pause** on a running timer.
+3. Click **Pin** to keep the dropdown open across Syncro pages where the stopwatch appears. Use **Unpin** to return to normal dropdown behavior.
+
+The script works with the timers Syncro already shows in its header and uses your signed-in session. You can resume a timer after closing its ticket tab. The pin setting is saved in the current browser. No API key or technician ID is required.
 
 ### Appointments setup
 
