@@ -24,6 +24,46 @@ The version numbers below reflect the current versions in this repository. Each 
 | **Custom Top Navigation Colors (Dark Blue)** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20Custom%20Top%20Navigation%20Colors%20%28Dark%20Blue%29.js) | 1.1.3 | Alternative dark-blue navigation palette, including dropdowns and hover states. Edit the five color constants at the top of the script if desired. Use instead of, not alongside, the standard navigation-color script. |
 | **HTML Content Dark Mode** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20HTML%20Content%20Dark%20Mode.js) | 1.0.3 | Makes incoming rich-text/HTML comments on Tickets and Leads readable when Syncro's dark theme is active. Restyles text, backgrounds, borders and links while preserving image content and leaving editable comments alone. |
 
+<details>
+<summary>Screenshot · All Reminders Menu Link</summary>
+
+![User menu with All Reminders highlighted below New Reminder](docs/screenshots/all-reminders-01-menu.png)
+
+*Open All Reminders from your profile menu.*
+
+</details>
+
+<details>
+<summary>Screenshot · Custom Top Navigation Colors</summary>
+
+![Charcoal upper toolbar and lower navigation bar on the Syncro dashboard](docs/screenshots/navigation-charcoal-01-desktop.png)
+
+*Charcoal desktop navigation with Dashboard selected.*
+
+</details>
+
+<details>
+<summary>Screenshot · Custom Top Navigation Colors (Dark Blue)</summary>
+
+![Dark blue upper toolbar and lower navigation bar on the Syncro dashboard](docs/screenshots/navigation-dark-blue-01-desktop.png)
+
+*Dark blue desktop navigation with Dashboard selected.*
+
+</details>
+
+<details>
+<summary>Screenshots · HTML Content Dark Mode</summary>
+
+![A white HTML message background contrasts with the dark ticket page](docs/screenshots/html-dark-mode-01-before.png)
+
+*Before — the incoming message keeps its white background.*
+
+![The same message on a dark background with the alert graphic intact](docs/screenshots/html-dark-mode-02-after.png)
+
+*After — the message matches the dark ticket page.*
+
+</details>
+
 ### Ticket workflow
 
 | Script | Version | Description and usage |
@@ -36,12 +76,113 @@ The version numbers below reflect the current versions in this repository. Each 
 | **Duration Helper** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Duration%20Helper.js) | 1.1.6 | Adds hour/minute presets (15m, 30m, 45m, 1h, 1.5h and 2h) and custom duration controls to the Labor Log modal and ticket Comment form. Calculates the end time from the existing start time. Review duration/date and billing before submitting. Original author: [Nick F](https://github.com/esperto/Syncro-TamperMonkey). |
 | **My Ticket Timers** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro-Tickets-My-Ticket-Timers.user.js) | 1.0.0 | Adds **Resume**, **Pause**, and **Pin** to Syncro’s existing stopwatch dropdown. See [My Ticket Timers setup](#my-ticket-timers-setup). |
 
+<details>
+<summary>Screenshots · Associated Assets</summary>
+
+![Assets column with single devices and additional counts of four, two and one](docs/screenshots/associated-assets-01-grid.png)
+
+*The number beside a device counts the other assets on that ticket.*
+
+![Associated assets popup listing three masked device links for the row marked +2](docs/screenshots/associated-assets-02-list.png)
+
+*Select +2 to see all three assets linked to the ticket.*
+
+</details>
+
+<details>
+<summary>Screenshots · Associated Appointments</summary>
+
+![Appointments column with a dated appointment, a Today badge and an In progress badge](docs/screenshots/associated-appointments-01-badges.png)
+
+*Check the next appointment from the Tickets list. The labels distinguish today’s visits and work in progress.*
+
+![Today’s appointment expanded to show its time, summary and Open ticket link](docs/screenshots/associated-appointments-02-details.png)
+
+*Select a badge to review the appointment or open its ticket.*
+
+</details>
+
+<details>
+<summary>Screenshot · ChatGPT Ticket Helper</summary>
+
+![Ticket Helper with prompt shortcuts, data sources, a closed preview and Ready buttons for public and private notes](docs/screenshots/chatgpt-ticket-helper-01-requests.png)
+
+*Choose what to share. When you return, select a note type, paste the response and review it before submitting.*
+
+</details>
+
+<details>
+<summary>Screenshots · Copy Toolbar and Sticky Header</summary>
+
+![Copy URL, Copy Ticket and Copy Details beside the expanded contact field menu](docs/screenshots/copy-toolbar-01-menu.png)
+
+*Copy the ticket details together or choose one customer or contact field.*
+
+![Ticket header and copy controls still visible above the scrolled ticket history](docs/screenshots/copy-toolbar-02-sticky.png)
+
+*The desktop header stays within reach as you scroll through updates.*
+
+</details>
+
+<details>
+<summary>Screenshot · Customer Quick Links</summary>
+
+![Customer menu listing Customer Page, All Tickets, Assets and End Users](docs/screenshots/customer-quick-links-01-menu.png)
+
+*Open related customer records in a new tab from the ticket.*
+
+</details>
+
+<details>
+<summary>Screenshots · Duration Helper</summary>
+
+![The 1.5h preset calculates an 11:00 AM end time from a 9:30 AM start](docs/screenshots/duration-helper-01-labor-log.png)
+
+*Choose the 1.5h preset to add 90 minutes.*
+
+![Custom duration of 20 minutes with Apply selected and an end time of 1:20 PM](docs/screenshots/duration-helper-02-comment.png)
+
+*Enter a custom duration and select Apply to calculate the end time.*
+
+</details>
+
+<details>
+<summary>Screenshot · My Ticket Timers</summary>
+
+![Stopwatch menu with Pin, Pause on a running timer and Resume on a paused timer](docs/screenshots/my-ticket-timers-01-stopwatch.png)
+
+*Pause or resume a timer from the header. Select Pin to keep the menu open.*
+
+</details>
+
 ### Chat and secure sharing
 
 | Script | Version | Description and usage |
 | --- | --- | --- |
 | **Chat - Ticket Note Helper** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Chat%20-%20Ticket%20Note%20Helper.js) | 1.0.2 | Adds **Copy Transcript** and **Ticket Note → ChatGPT** on Syncro Chat. Copies the selected conversation or prepares a structured Issue / Details / Actions / Status prompt and opens a clean ChatGPT tab. Paste the prompt manually, review the resulting note and add it to the ticket yourself. |
 | **PWPush Password Generator** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20PWPush%20Password%20Generator.js) | 1.0.10 | Adds **Generate Password** to the global and ticket New menus, with a Tampermonkey menu fallback. Generates a configurable password or shares an existing password unchanged using your Password Pusher instance. Creates an expiring, view-limited link; enforces retrieval confirmation and supports an optional unlock passphrase. Defaults: 24 characters (generated passwords), seven days and three views. Copy the link or insert a formatted ticket update without submitting it. **Requires [MSP-specific setup](#password-pusher-setup).** |
+
+<details>
+<summary>Screenshot · Chat - Ticket Note Helper</summary>
+
+![Syncro Chat toolbar showing Copy Transcript and the Ticket Note to ChatGPT tooltip](docs/screenshots/chat-ticket-note-01-actions.png)
+
+*Copy the transcript alone or include a ticket-note prompt for manual pasting into ChatGPT.*
+
+</details>
+
+<details>
+<summary>Screenshots · PWPush Password Generator</summary>
+
+![New menu with Generate Password highlighted beneath Intake Form](docs/screenshots/pwpush-01-menu.png)
+
+*Open the password generator from the ticket’s New menu.*
+
+![Secure Password Generator with seven-day and three-view limits, a masked password and a redacted sharing link](docs/screenshots/pwpush-02-options.png)
+
+*The link expires after seven days or three views, whichever comes first. Review the customer message before sending.*
+
+</details>
 
 ### Assets, remote access and RMM
 
@@ -53,13 +194,97 @@ The version numbers below reflect the current versions in this repository. Each 
 | **Assets - Online Filter and Select** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Assets%20-%20Online%20Filter%20and%20Select.js) | 1.1.4 | Adds a live online/total count and Online Only / Show All and Select Online / Deselect Online controls on Assets & RMM. Works with the currently loaded asset rows and Syncro's actual checkboxes for native Bulk Actions. Review the selection before any bulk operation; it does not automatically execute actions. |
 | **RMM Alerts - Hide Ticketed Alerts** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20RMM%20Alerts%20-%20Hide%20Ticketed%20Alerts.js) | 1.0.3 | Hides alert rows that already link to an existing ticket. **Show Ticketed Alerts** restores them; the script excludes hidden alert checkboxes from normal bulk selection while hidden. Does not close, delete or acknowledge alerts. |
 
+<details>
+<summary>Screenshot · RustDesk Remote Access</summary>
+
+![RustDesk entry in the asset’s Remote Access menu](docs/screenshots/rustdesk-01-control.png)
+
+*Choose RustDesk to connect to a configured asset.*
+
+</details>
+
+<details>
+<summary>Screenshot · Take Control Remote Access</summary>
+
+![Take Control entry in the asset’s Remote Access menu](docs/screenshots/take-control-01-control.png)
+
+*Choose Take Control to launch the registered viewer.*
+
+</details>
+
+<details>
+<summary>Screenshot · Assets - Copy Fields</summary>
+
+![Asset Copy menu showing Administrator Password and a partially masked technician field label](docs/screenshots/copy-fields-01-menu.png)
+
+*The second menu item uses your configured technician field name.*
+
+</details>
+
+<details>
+<summary>Screenshots · Assets - Online Filter and Select</summary>
+
+![Nine of ten assets online with Online Only and Select Online available](docs/screenshots/online-filter-select-01-all.png)
+
+*Filter the list or select online assets from the loaded rows.*
+
+![Checked online devices with Show All and Deselect Online controls](docs/screenshots/online-filter-select-02-selected.png)
+
+*Review the checked devices before running a bulk action.*
+
+</details>
+
+<details>
+<summary>Screenshots · RMM Alerts - Hide Ticketed Alerts</summary>
+
+![Alerts list with Create links and the Show Ticketed Alerts button](docs/screenshots/hide-ticketed-alerts-01-hidden.png)
+
+*Ticketed alerts are hidden. Select Show Ticketed Alerts to bring them back.*
+
+![Alert rows with ticket links and Create actions under Hide Ticketed Alerts](docs/screenshots/hide-ticketed-alerts-02-shown.png)
+
+*Ticketed alerts are visible alongside alerts that still offer Create.*
+
+</details>
+
 ### Utilities and fixes
 
 | Script | Version | Description and usage |
 | --- | --- | --- |
 | **WAV Download Fix** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20WAV%20Download%20Fix.js) | 1.1.4 | Intercepts Syncro attachment download links, validates WAV content and offers a **Save WAV** action with the correct file extension/audio type. Non-WAV links return to native handling; Tampermonkey also offers Save WAV from attachment link. Downloads use the authenticated browser session, not an external conversion service. **Requires [tenant configuration](#wav-download-setup).** |
-| **Registry Editor Scroll Fix** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Registry%20Editor%20Scroll%20Fix.js) | 1.2.3 | Restores independent vertical scrolling in Syncro Live's registry tree and values panes. Constrains their layout to the available viewport; does not edit registry values. |
+| **Registry Editor Scroll Fix** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Registry%20Editor%20Scroll%20Fix.js) | 1.2.4 | Restores independent vertical scrolling in Syncro Live's registry tree and values panes. Constrains their layout to the available viewport; does not edit registry values. |
 | **Scripts - Expandable Descriptions** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Scripts%20-%20Truncate%20Descriptions.js) | 1.0.2 | Collapses long script-library descriptions to one line and adds a per-row expand/collapse control when the description overflows. Keeps short descriptions unchanged; does not edit or truncate the saved script text. |
+
+<details>
+<summary>Screenshot · WAV Download Fix</summary>
+
+![Voicemail attachment linked by an arrow to the WAV ready panel and Save WAV button](docs/screenshots/wav-download-01-ready.png)
+
+*Select Save WAV when the audio file is ready.*
+
+</details>
+
+<details>
+<summary>Screenshots · Registry Editor Scroll Fix</summary>
+
+![Registry Editor with Fonts selected in the left tree and the first font values visible on the right](docs/screenshots/registry-scroll-01-tree.png)
+
+*The left tree and the values pane each have a scrollbar.*
+
+![Fonts still selected on the left while the right pane shows later entries in the font list](docs/screenshots/registry-scroll-02-values.png)
+
+*Scrolling the values leaves the tree in place.*
+
+</details>
+
+<details>
+<summary>Screenshot · Scripts - Expandable Descriptions</summary>
+
+![Scripts table with one description collapsed and the next expanded across several lines](docs/screenshots/expandable-descriptions-01-rows.png)
+
+*Use the arrow to expand a long description or return it to one line.*
+
+</details>
 
 ## Configuration and prerequisites
 
