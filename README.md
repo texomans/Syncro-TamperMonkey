@@ -1,8 +1,25 @@
 # Syncro Tampermonkey
 
+[![License · Community use](docs/badges/license.svg)](LICENSE.md) [![Userscripts · 21](docs/badges/userscripts.svg)](#available-scripts) [![Platform · Syncro](docs/badges/platform.svg)](#quick-start) [![Extension · Tampermonkey](docs/badges/extension.svg)](#installation) [![Last commit](https://img.shields.io/github/last-commit/texomans/Syncro-TamperMonkey?label=Last%20commit&labelColor=30343B&color=465766&style=flat)](https://github.com/texomans/Syncro-TamperMonkey/commits/main/)
+
 A collection of independent Tampermonkey userscripts developed and maintained by Texoma Network Solutions to enhance the Syncro web interface. Install only the scripts you need.
 
 These are community-developed enhancements and are not officially affiliated with, endorsed by, or supported by Syncro.
+
+## Quick start
+
+New to Syncro userscripts? [Install Tampermonkey](https://www.tampermonkey.net/) in your browser, then pick one script to try. These four use your existing Syncro session and require no API keys or custom fields.
+
+| Script | What it does | Link |
+| --- | --- | --- |
+| **Associated Assets** | See linked devices in the Tickets list and open an asset in one click. | [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Associated%20Assets.js) |
+| **Associated Appointments** | See the next appointment beside each ticket and open the badge for details. | [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Associated%20Appointments.user.js) |
+| **My Ticket Timers** | Pause or resume a timer from the stopwatch menu and pin the menu open. | [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro-Tickets-My-Ticket-Timers.user.js) |
+| **Copy Toolbar and Sticky Header** | Copy ticket details and keep the header in view as you scroll on desktop. | [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Copy%20Toolbar%20and%20Sticky%20Header.js) |
+
+Review the permissions, install the script and refresh Syncro. If a link opens raw JavaScript, follow the [installation steps](#installation).
+
+[Browse all 21 scripts](#available-scripts) · [Setup notes](#configuration-and-prerequisites) · [License](#license)
 
 ## Installation
 
@@ -377,3 +394,11 @@ Use third-party userscripts at your own discretion and test them in your environ
 ## Support and feedback
 
 If a script stops working, first check that you are on a supported page, have the required configuration and permissions, and are running the current version. Temporarily disable the script and refresh to isolate issues. Report reproducible problems with the script name/version, browser and Tampermonkey version, affected Syncro page, and sanitized screenshots or console output. Do not include API keys, passwords, secure sharing/remote-access links, customer records, or unredacted ticket/chat content in public reports.
+
+## License
+
+MSPs may use and customize the covered scripts in their own browsers while serving paying clients. You may also share standalone scripts free of charge under the [community license](LICENSE.md).
+
+**Product integration requires prior express written permission from Texoma Network Solutions.** This includes building the code into Syncro or any other product, even as a free feature, and bundling it with a paid service.
+
+Third-party code, trademarks, logos and interface artwork remain subject to their own terms.
