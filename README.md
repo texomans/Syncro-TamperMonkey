@@ -75,7 +75,7 @@ The version numbers below reflect the current versions in this repository. Each 
 | **ChatGPT Ticket Helper** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20ChatGPT%20Ticket%20Helper.js) | 1.3.1 | Adds a panel on ticket details with quick requests for summaries, next steps, troubleshooting and public-note drafting, plus a custom prompt. Can include a page snapshot, comments, private notes and a linked Syncro Chat transcript. Optionally asks ChatGPT to retrieve live data through `@Syncro` (requires a connected, authorized Syncro app in ChatGPT); the snapshot can serve as fallback. Copy the prompt or open a clean ChatGPT tab, then paste it yourself. Ready → Public Note / Private Note prepares and focuses the chosen Syncro editor; you paste, review and submit manually. Review the included context before sharing; private notes can be included by default. |
 | **Copy Toolbar and Sticky Header** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Copy%20Toolbar%20and%20Sticky%20Header.js) | 1.2.1 | Adds Copy URL, Copy Ticket and Copy Details buttons, plus a dropdown for customer, contact, phone, mobile, email and address. Adds collapsible sticky desktop headers to ticket and asset detail pages, accounting for notifications/reminders and Guided Resolution. Sticky behavior is disabled at viewport widths of 900 px or less; ticket copy tools remain available. |
 | **Customer Quick Links** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Customer%20Quick%20Links.js) | 1.0.4 | Adds a ticket-page menu with shortcuts to the current customer's Customer Page, All Tickets, Assets and End Users. Opens links in new tabs and tries to discover the customer's native links when needed. |
-| **Duration Helper** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Duration%20Helper.js) | 1.1.6 | Adds hour/minute presets (15m, 30m, 45m, 1h, 1.5h and 2h) and custom duration controls to the Labor Log modal and ticket Comment form. Calculates the end time from the existing start time. Review duration/date and billing before submitting. Original author: [Nick F](https://github.com/esperto/Syncro-TamperMonkey). |
+| **Duration Helper** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Duration%20Helper.js) | 2.0.0 | Adds customizable presets, custom durations, incremental adjustments and Undo to the Labor Log modal and ticket Comment form. **Keep start** or **Keep end** calculates the opposite time, including overnight entries and date adjustments. Supports light and dark themes. Settings are managed through the Tampermonkey menu. See [Duration Helper setup](#duration-helper-setup). |
 | **My Ticket Timers** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro-Tickets-My-Ticket-Timers.user.js) | 1.0.0 | Adds **Resume**, **Pause**, and **Pin** to Syncro’s existing stopwatch dropdown. See [My Ticket Timers setup](#my-ticket-timers-setup). |
 
 <details>
@@ -138,13 +138,13 @@ The version numbers below reflect the current versions in this repository. Each 
 <details>
 <summary>Screenshots · Duration Helper</summary>
 
-![The 1.5h preset calculates an 11:00 AM end time from a 9:30 AM start](docs/screenshots/duration-helper-01-labor-log.png)
+![Labor Log showing Keep start and the selected 1.5h preset for an overnight entry](docs/screenshots/duration-helper-01-labor-log.png)
 
-*Choose the 1.5h preset to add 90 minutes.*
+*Keep the start time fixed and select the 1.5h preset for an overnight entry; the end falls on the next day.*
 
-![Custom duration of 20 minutes with Apply selected and an end time of 1:20 PM](docs/screenshots/duration-helper-02-comment.png)
+![Ticket Comment form showing Keep start and a custom duration of 20 minutes](docs/screenshots/duration-helper-02-comment.png)
 
-*Enter a custom duration and select Apply to calculate the end time.*
+*Enter custom hours and minutes and select Apply; the start time remains unchanged.*
 
 </details>
 
@@ -289,6 +289,21 @@ The version numbers below reflect the current versions in this repository. Each 
 </details>
 
 ## Configuration and prerequisites
+
+### Duration Helper setup
+
+No API keys, external services or source-code edits are required. Open a ticket with labor entry enabled, or open the Labor Log modal.
+
+If upgrading from v1.1.6, disable or remove the old Duration Helper before installing v2.0.0; the standardized script name may be recognized as a different script by Tampermonkey.
+
+- Choose **Keep start** to calculate the end time, or **Keep end** to calculate the start time. If only one valid time is entered, the direction is selected automatically; when both are filled, choose the time to preserve.
+- Select a preset (15m, 30m, 45m, 1h, 1.5h, 2h), enter custom hours and minutes and select **Apply**, or adjust an existing duration with −15m, −5m, +5m and +15m.
+- Overnight entries are supported. The labor date represents the start date when both times are populated; when only the end time is populated, the selected date is treated as the end date. A backward calculation can change the labor date to preserve the end timestamp. Durations must be between 1 and 1,439 minutes.
+- **Undo** restores the previous labor date and times, including originally empty fields, provided the native date/time values have not subsequently changed. Wait for the native update to complete, then verify the date, time, billing details and any Syncro validation messages before saving. The helper never submits comments or labor entries and never changes billing settings.
+- Open the Tampermonkey menu on a Syncro ticket and select **Duration Helper: Edit presets** to enter up to 12 comma-separated duration values in minutes. Menu commands also toggle incremental adjustments, custom inputs, Undo and debug logging, or restore the original configuration with **Reset defaults**. Settings persist locally per Syncro site. Debug logging is off by default.
+- The controls automatically follow Syncro's light or dark theme. No network requests are made by the helper.
+
+**Acknowledgment:** Inspired by [Nick F's Duration Helper](https://github.com/esperto/Syncro-TamperMonkey). Version 2.0.0 was independently developed by Texoma Network Solutions from native Syncro interface observations; it does not reuse the previous implementation.
 
 ### My Ticket Timers setup
 
