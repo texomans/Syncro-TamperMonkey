@@ -1,6 +1,8 @@
 # Syncro Tampermonkey
 
-Independent userscripts maintained by Texoma Network Solutions to enhance the Syncro MSP web interface. Install only the scripts you need. These are community enhancements, not official Syncro or Cloudflare products.
+A collection of independent Tampermonkey userscripts developed and maintained by Texoma Network Solutions to enhance the Syncro web interface. Install only the scripts you need.
+
+These are community-developed enhancements and are not officially affiliated with, endorsed by, or supported by Syncro.
 
 ## Installation
 
