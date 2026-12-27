@@ -1,12 +1,12 @@
 // ==UserScript==
 // @name         Syncro Chat - Ticket Note Helper
 // @namespace    https://texomans.com/
-// @version      1.0.2
+// @version      1.0.3
 // @description  Copies the selected Syncro Chat transcript or prepares it for ChatGPT to summarize as Issue / Details / Actions / Status ticket notes.
 // @match        https://*.syncromsp.com/chat
 // @match        https://*.syncromsp.com/chat/*
-// @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Chat%20-%20Ticket%20Note%20Helper.js
-// @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Chat%20-%20Ticket%20Note%20Helper.js
+// @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Chat%20-%20Ticket%20Note%20Helper.user.js
+// @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Chat%20-%20Ticket%20Note%20Helper.user.js
 // @run-at       document-idle
 // @grant        GM_setClipboard
 // @grant        GM_openInTab

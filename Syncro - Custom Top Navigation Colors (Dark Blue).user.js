@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         Syncro - Custom Top Navigation Colors (Dark Blue).js
 // @namespace    https://texomans.com/
-// @version      1.1.3
+// @version      1.1.4
 // @description  Customizes Syncro top navigation, dropdown menus, and navigation hover colors.
 // @match        https://*.syncromsp.com/*
-// @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20Custom%20Top%20Navigation%20Colors%20(Dark%20Blue).js
-// @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20Custom%20Top%20Navigation%20Colors%20(Dark%20Blue).js
+// @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20Custom%20Top%20Navigation%20Colors%20(Dark%20Blue).user.js
+// @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20Custom%20Top%20Navigation%20Colors%20(Dark%20Blue).user.js
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==

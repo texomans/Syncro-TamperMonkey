@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         Syncro Tickets - Associated Assets
 // @namespace    https://texomans.com/
-// @version      1.0.1
+// @version      1.0.2
 // @description  Displays linked assets in the Tickets list with a compact expandable asset count.
 // @match        https://*.syncromsp.com/tickets*
-// @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Associated%20Assets.js
-// @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Associated%20Assets.js
+// @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Associated%20Assets.user.js
+// @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Associated%20Assets.user.js
 // @run-at       document-idle
 // @sandbox      raw
 // @grant        unsafeWindow

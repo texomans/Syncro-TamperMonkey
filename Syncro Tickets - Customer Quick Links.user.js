@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         Syncro Tickets - Customer Quick Links
 // @namespace    https://texomans.com/
-// @version      1.0.4
+// @version      1.0.5
 // @description  Adds customer quick links to Syncro ticket pages for Customer Page, All Tickets, Assets, and End Users. Links open in new tabs.
 // @match        https://*.syncromsp.com/tickets/*
-// @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Customer%20Quick%20Links.js
-// @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Customer%20Quick%20Links.js
+// @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Customer%20Quick%20Links.user.js
+// @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Customer%20Quick%20Links.user.js
 // @run-at       document-idle
 // @grant        none
 // ==/UserScript==

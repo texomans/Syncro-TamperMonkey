@@ -1,42 +1,43 @@
 // ==UserScript==
-// @name         Syncro - Take Control Remote Access
+// @name         Syncro - RustDesk Remote Access
 // @namespace    https://texomans.com/
-// @version      1.0.1
-// @description  Take Control controls for asset details, Assets & RMM, tickets, chat, Customers asset tables, and RMM Alerts.
+// @version      2.0.7
+// @description  RustDesk controls for asset details, Assets & RMM, tickets, chat, Customers asset tables, and RMM Alerts.
 // @match        https://*.syncromsp.com/*
-// @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20Take%20Control%20Remote%20Access.js
-// @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20Take%20Control%20Remote%20Access.js
+// @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20RustDesk%20Remote%20Access.user.js
+// @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20RustDesk%20Remote%20Access.user.js
 // @run-at       document-idle
-// @grant        none
+// @grant        GM_openInTab
 // ==/UserScript==
 
-// Original handler: Syncro Asset - Add TakeControl Remote Access Button.js
+// Original handler: Syncro Asset - Add RustDesk Remote Access Button.js
 (function () {
   'use strict';
 
-  const TAKECONTROL_ITEM_ATTR =
-    'data-tns-takecontrol-menu-item';
+  const RUSTDESK_ITEM_ATTR =
+    'data-tns-rustdesk-menu-item';
 
-  const TAKECONTROL_DROPDOWN_ATTR =
-    'data-tns-takecontrol-remote-dropdown';
+  const RUSTDESK_DROPDOWN_ATTR =
+    'data-tns-rustdesk-remote-dropdown';
 
-  const TAKECONTROL_DIRECT_ATTR =
-    'data-tns-takecontrol-direct-button';
+  const RUSTDESK_DIRECT_ATTR =
+    'data-tns-rustdesk-direct-button';
 
-  const TAKECONTROL_DIRECT_GROUP_ATTR =
-    'data-tns-takecontrol-direct-group';
+  const RUSTDESK_DIRECT_GROUP_ATTR =
+    'data-tns-rustdesk-direct-group';
 
+  const RUSTDESK_LAUNCH_TAB_CLOSE_DELAY =
+    1000;
 
   function normalizeUrl(value) {
-    // Keep Base64 case and padding intact. Only accept a single endpoint command.
+    // Only an actual absolute link in RustDesk Link enables remote controls.
+    // Placeholder text and edit anchors must never resolve against the Syncro URL.
     if (typeof value !== 'string') return '';
     const trimmed = value.trim();
-    const match = trimmed.match(/^mspasp:\/\/([A-Za-z0-9+/]+={0,2})$/i);
-    if (!match || match[1].length > 2048 || match[1].length % 4 !== 0) return '';
+    if (!/^(?:https?|rustdesk):\/\//i.test(trimmed)) return '';
     try {
-      const command = atob(match[1]);
-      if (btoa(command) !== match[1] || !/^-s [A-Za-z0-9_-]+$/.test(command)) return '';
-      return 'mspasp://' + match[1];
+      const url = new URL(trimmed);
+      return ['http:', 'https:', 'rustdesk:'].includes(url.protocol) && url.hostname ? url.href : '';
     } catch {
       return '';
     }
@@ -77,18 +78,46 @@
     );
   }
 
-  function openTakeControlLaunchPage(takeControlUrl) {
-    const link = normalizeUrl(takeControlUrl);
-    if (!link) return;
-    // Launch synchronously from the click so the browser can open its handler.
-    // The installed console handles technician sign-in and endpoint authorization.
-    window.location.assign(link);
+  function openRustDeskLaunchPage(
+    rustDeskUrl
+  ) {
+    let launchTab;
+
+    try {
+      launchTab =
+        GM_openInTab(
+          rustDeskUrl,
+          {
+            active: true,
+            insert: true,
+            setParent: true
+          }
+        );
+    } catch (error) {
+      console.warn(
+        '[RustDesk Asset Button] Could not open RustDesk launch tab:',
+        error
+      );
+
+      return;
+    }
+
+    window.setTimeout(() => {
+      try {
+        launchTab?.close();
+      } catch (error) {
+        console.warn(
+          '[RustDesk Asset Button] Could not automatically close launch tab:',
+          error
+        );
+      }
+    }, RUSTDESK_LAUNCH_TAB_CLOSE_DELAY);
   }
 
-  function getTakeControlLinkFromCustomField() {
+  function getRustDeskLinkFromCustomField() {
     const fieldCell =
       document.querySelector(
-        'td[data-testid="Take Control Link"]'
+        'td[data-testid="RustDesk Link"]'
       );
 
     if (!fieldCell) {
@@ -105,7 +134,7 @@
     );
   }
 
-  function getTakeControlLinkFromReactProps() {
+  function getRustDeskLinkFromReactProps() {
     const propNodes =
       document.querySelectorAll(
         '[data-react-props]'
@@ -120,7 +149,7 @@
       if (
         !raw ||
         !raw.includes(
-          'Take Control Link'
+          'RustDesk Link'
         )
       ) {
         continue;
@@ -132,16 +161,16 @@
 
         const candidates = [
           props?.asset?.properties?.[
-            'Take Control Link'
+            'RustDesk Link'
           ],
           props?.asset?.new_properties?.[
-            'Take Control Link'
+            'RustDesk Link'
           ],
           props?.properties?.[
-            'Take Control Link'
+            'RustDesk Link'
           ],
           props?.new_properties?.[
-            'Take Control Link'
+            'RustDesk Link'
           ]
         ];
 
@@ -166,7 +195,7 @@
     return '';
   }
 
-  function getTakeControlLinkFromAssetDocument(assetDoc, rawHtml = '', expectedAssetId = '') {
+  function getRustDeskLinkFromAssetDocument(assetDoc, rawHtml = '', expectedAssetId = '') {
     const expected = String(expectedAssetId);
     if (!/^\d+$/.test(expected)) return '';
     const rowScoped = assetDoc.nodeType === 1 && assetDoc.matches('tr, [role="row"]');
@@ -196,8 +225,8 @@
 
     function readOwnField(record) {
       for (const fields of [record.properties, record.new_properties]) {
-        if (fields && Object.prototype.hasOwnProperty.call(fields, 'Take Control Link')) {
-          return normalizeUrl(fields['Take Control Link']);
+        if (fields && Object.prototype.hasOwnProperty.call(fields, 'RustDesk Link')) {
+          return normalizeUrl(fields['RustDesk Link']);
         }
       }
       return '';
@@ -223,7 +252,7 @@
 
     // With no embedded asset records, the explicit field on the requested asset
     // page (or the already-identified row) is the only remaining permitted source.
-    const fieldCell = assetDoc.querySelector('td[data-testid="Take Control Link"]');
+    const fieldCell = assetDoc.querySelector('td[data-testid="RustDesk Link"]');
     if (!fieldCell) return '';
     for (const anchor of fieldCell.querySelectorAll('a[href]')) {
       const value = normalizeUrl(anchor.getAttribute('href'));
@@ -232,9 +261,9 @@
     return normalizeUrl(fieldCell.textContent);
   }
 
-  function getTakeControlLink() {
+  function getRustDeskLink() {
     const assetId = location.pathname.match(/^\/customer_assets\/(\d+)\/?$/)?.[1] || '';
-    return getTakeControlLinkFromAssetDocument(document, '', assetId);
+    return getRustDeskLinkFromAssetDocument(document, '', assetId);
   }
 
   function getNativeRemoteAccessButton() {
@@ -312,7 +341,7 @@
 
     if (
       next.hasAttribute(
-        TAKECONTROL_DROPDOWN_ATTR
+        RUSTDESK_DROPDOWN_ATTR
       )
     ) {
       return null;
@@ -353,12 +382,12 @@
     );
   }
 
-  function removeTakeControlMenuItemsExcept(
+  function removeRustDeskMenuItemsExcept(
     keepItem = null
   ) {
     document
       .querySelectorAll(
-        `li[${TAKECONTROL_ITEM_ATTR}]`
+        `li[${RUSTDESK_ITEM_ATTR}]`
       )
       .forEach((item) => {
         if (
@@ -372,7 +401,7 @@
   function removeCustomRemoteDropdown() {
     document
       .querySelectorAll(
-        `[${TAKECONTROL_DROPDOWN_ATTR}]`
+        `[${RUSTDESK_DROPDOWN_ATTR}]`
       )
       .forEach(
         (element) =>
@@ -380,10 +409,10 @@
       );
   }
 
-  function removeDirectTakeControlButton() {
+  function removeDirectRustDeskButton() {
     document
       .querySelectorAll(
-        `[${TAKECONTROL_DIRECT_ATTR}]`
+        `[${RUSTDESK_DIRECT_ATTR}]`
       )
       .forEach(
         (element) =>
@@ -392,7 +421,7 @@
 
     document
       .querySelectorAll(
-        `[${TAKECONTROL_DIRECT_GROUP_ATTR}]`
+        `[${RUSTDESK_DIRECT_GROUP_ATTR}]`
       )
       .forEach((group) => {
         if (
@@ -403,14 +432,14 @@
       });
   }
 
-  function removeAllTakeControlControls() {
-    removeTakeControlMenuItemsExcept();
+  function removeAllRustDeskControls() {
+    removeRustDeskMenuItemsExcept();
     removeCustomRemoteDropdown();
-    removeDirectTakeControlButton();
+    removeDirectRustDeskButton();
 
     document
       .querySelectorAll(
-        `[${TAKECONTROL_DIRECT_GROUP_ATTR}]`
+        `[${RUSTDESK_DIRECT_GROUP_ATTR}]`
       )
       .forEach(
         (element) =>
@@ -418,12 +447,12 @@
       );
   }
 
-  function getOrCreateTakeControlDropdown(
+  function getOrCreateRustDeskDropdown(
     remoteButton
   ) {
     let dropdownGroup =
       document.querySelector(
-        `[${TAKECONTROL_DROPDOWN_ATTR}]`
+        `[${RUSTDESK_DROPDOWN_ATTR}]`
       );
 
     if (!dropdownGroup) {
@@ -436,7 +465,7 @@
         'btn-group';
 
       dropdownGroup.setAttribute(
-        TAKECONTROL_DROPDOWN_ATTR,
+        RUSTDESK_DROPDOWN_ATTR,
         'true'
       );
 
@@ -469,13 +498,13 @@
     );
   }
 
-  function getOrCreateTakeControlMenuItem(
+  function getOrCreateRustDeskMenuItem(
     menu,
-    takeControlUrl
+    rustDeskUrl
   ) {
     let item =
       menu.querySelector(
-        `:scope > li[${TAKECONTROL_ITEM_ATTR}]`
+        `:scope > li[${RUSTDESK_ITEM_ATTR}]`
       );
 
     if (!item) {
@@ -485,7 +514,7 @@
         );
 
       item.setAttribute(
-        TAKECONTROL_ITEM_ATTR,
+        RUSTDESK_ITEM_ATTR,
         'true'
       );
 
@@ -495,7 +524,7 @@
         );
 
       link.textContent =
-        'Take Control';
+        'RustDesk';
 
       link.addEventListener(
         'click',
@@ -511,7 +540,7 @@
           event.preventDefault();
 
           if (link.href) {
-            openTakeControlLaunchPage(
+            openRustDeskLaunchPage(
               link.href
             );
           }
@@ -528,10 +557,10 @@
 
     if (link) {
       link.href =
-        takeControlUrl;
+        rustDeskUrl;
 
       link.target =
-        '_self';
+        '_blank';
 
       link.rel =
         'noopener noreferrer';
@@ -567,9 +596,9 @@
 
   function configureRemoteAccessDropdown(
     remoteButton,
-    takeControlUrl
+    rustDeskUrl
   ) {
-    removeDirectTakeControlButton();
+    removeDirectRustDeskButton();
 
     let menu =
       getNativeRemoteAccessMenu(
@@ -580,7 +609,7 @@
       removeCustomRemoteDropdown();
     } else {
       menu =
-        getOrCreateTakeControlDropdown(
+        getOrCreateRustDeskDropdown(
           remoteButton
         );
     }
@@ -589,22 +618,22 @@
       return;
     }
 
-    const takeControlItem =
-      getOrCreateTakeControlMenuItem(
+    const rustDeskItem =
+      getOrCreateRustDeskMenuItem(
         menu,
-        takeControlUrl
+        rustDeskUrl
       );
 
-    removeTakeControlMenuItemsExcept(
-      takeControlItem
+    removeRustDeskMenuItemsExcept(
+      rustDeskItem
     );
   }
 
-  function configureDirectTakeControlButton(
-    takeControlUrl
+  function configureDirectRustDeskButton(
+    rustDeskUrl
   ) {
     removeCustomRemoteDropdown();
-    removeTakeControlMenuItemsExcept();
+    removeRustDeskMenuItemsExcept();
 
     const backgroundButton =
       getBackgroundingToolsButton();
@@ -619,29 +648,29 @@
       return;
     }
 
-    let takeControlButton =
+    let rustDeskButton =
       document.querySelector(
-        `[${TAKECONTROL_DIRECT_ATTR}]`
+        `[${RUSTDESK_DIRECT_ATTR}]`
       );
 
-    if (!takeControlButton) {
-      takeControlButton =
+    if (!rustDeskButton) {
+      rustDeskButton =
         document.createElement(
           'a'
         );
 
-      takeControlButton.className =
+      rustDeskButton.className =
         'btn btn-default btn-sm';
 
-      takeControlButton.setAttribute(
-        TAKECONTROL_DIRECT_ATTR,
+      rustDeskButton.setAttribute(
+        RUSTDESK_DIRECT_ATTR,
         'true'
       );
 
-      takeControlButton.innerHTML =
-        '<i class="fas fa-desktop"></i>&nbsp;Take Control';
+      rustDeskButton.innerHTML =
+        '<i class="fas fa-desktop"></i>&nbsp;RustDesk';
 
-      takeControlButton.addEventListener(
+      rustDeskButton.addEventListener(
         'click',
         (event) => {
           if (
@@ -655,43 +684,43 @@
           event.preventDefault();
 
           if (
-            takeControlButton.href
+            rustDeskButton.href
           ) {
-            openTakeControlLaunchPage(
-              takeControlButton.href
+            openRustDeskLaunchPage(
+              rustDeskButton.href
             );
           }
         }
       );
     }
 
-    takeControlButton.href =
-      takeControlUrl;
+    rustDeskButton.href =
+      rustDeskUrl;
 
-    takeControlButton.target =
-      '_self';
+    rustDeskButton.target =
+      '_blank';
 
-    takeControlButton.rel =
+    rustDeskButton.rel =
       'noopener noreferrer';
 
     if (
       backgroundButton?.parentElement
     ) {
       if (
-        takeControlButton.parentElement !==
+        rustDeskButton.parentElement !==
           backgroundButton.parentElement ||
-        takeControlButton.nextElementSibling !==
+        rustDeskButton.nextElementSibling !==
           backgroundButton
       ) {
         backgroundButton.parentElement.insertBefore(
-          takeControlButton,
+          rustDeskButton,
           backgroundButton
         );
       }
 
       document
         .querySelectorAll(
-          `[${TAKECONTROL_DIRECT_GROUP_ATTR}]`
+          `[${RUSTDESK_DIRECT_GROUP_ATTR}]`
         )
         .forEach((group) => {
           if (
@@ -706,7 +735,7 @@
 
     let group =
       document.querySelector(
-        `[${TAKECONTROL_DIRECT_GROUP_ATTR}]`
+        `[${RUSTDESK_DIRECT_GROUP_ATTR}]`
       );
 
     if (!group) {
@@ -719,7 +748,7 @@
         'btn-group';
 
       group.setAttribute(
-        TAKECONTROL_DIRECT_GROUP_ATTR,
+        RUSTDESK_DIRECT_GROUP_ATTR,
         'true'
       );
 
@@ -729,22 +758,22 @@
     }
 
     if (
-      takeControlButton.parentElement !==
+      rustDeskButton.parentElement !==
       group
     ) {
       group.appendChild(
-        takeControlButton
+        rustDeskButton
       );
     }
   }
 
-  function updateTakeControlControls() {
+  function updateRustDeskControls() {
     if (!/^\/customer_assets\/\d+\/?$/.test(location.pathname)) return;
-    const takeControlUrl =
-      getTakeControlLink();
+    const rustDeskUrl =
+      getRustDeskLink();
 
-    if (!takeControlUrl) {
-      removeAllTakeControlControls();
+    if (!rustDeskUrl) {
+      removeAllRustDeskControls();
 
       return;
     }
@@ -755,11 +784,11 @@
     if (remoteButton) {
       configureRemoteAccessDropdown(
         remoteButton,
-        takeControlUrl
+        rustDeskUrl
       );
     } else {
-      configureDirectTakeControlButton(
-        takeControlUrl
+      configureDirectRustDeskButton(
+        rustDeskUrl
       );
     }
   }
@@ -776,7 +805,7 @@
     window.setTimeout(() => {
       pending = false;
 
-      updateTakeControlControls();
+      updateRustDeskControls();
     }, 250);
   }
 
@@ -801,13 +830,15 @@
   );
 })();
 
-// Original handler: Syncro Assets List - Add TakeControl to Remote Access Dropdown.js
+// Original handler: Syncro Assets List - Add RustDesk to Remote Access Dropdown.js
 (function () {
   'use strict';
 
-  const TAKECONTROL_ITEM_ATTR =
-    'data-tns-takecontrol-assets-index-menu-item';
+  const RUSTDESK_ITEM_ATTR =
+    'data-tns-rustdesk-assets-index-menu-item';
 
+  const RUSTDESK_LAUNCH_TAB_CLOSE_DELAY =
+    1000;
 
   function isAssetsIndexPage() {
     return (
@@ -820,15 +851,14 @@
   }
 
   function normalizeUrl(value) {
-    // Keep Base64 case and padding intact. Only accept a single endpoint command.
+    // Only an actual absolute link in RustDesk Link enables remote controls.
+    // Placeholder text and edit anchors must never resolve against the Syncro URL.
     if (typeof value !== 'string') return '';
     const trimmed = value.trim();
-    const match = trimmed.match(/^mspasp:\/\/([A-Za-z0-9+/]+={0,2})$/i);
-    if (!match || match[1].length > 2048 || match[1].length % 4 !== 0) return '';
+    if (!/^(?:https?|rustdesk):\/\//i.test(trimmed)) return '';
     try {
-      const command = atob(match[1]);
-      if (btoa(command) !== match[1] || !/^-s [A-Za-z0-9_-]+$/.test(command)) return '';
-      return 'mspasp://' + match[1];
+      const url = new URL(trimmed);
+      return ['http:', 'https:', 'rustdesk:'].includes(url.protocol) && url.hostname ? url.href : '';
     } catch {
       return '';
     }
@@ -869,12 +899,40 @@
     );
   }
 
-  function openTakeControlLaunchPage(takeControlUrl) {
-    const link = normalizeUrl(takeControlUrl);
-    if (!link) return;
-    // Launch synchronously from the click so the browser can open its handler.
-    // The installed console handles technician sign-in and endpoint authorization.
-    window.location.assign(link);
+  function openRustDeskLaunchPage(
+    rustDeskUrl
+  ) {
+    let launchTab;
+
+    try {
+      launchTab =
+        GM_openInTab(
+          rustDeskUrl,
+          {
+            active: true,
+            insert: true,
+            setParent: true
+          }
+        );
+    } catch (error) {
+      console.warn(
+        '[RustDesk Assets List] Could not open RustDesk launch tab:',
+        error
+      );
+
+      return;
+    }
+
+    window.setTimeout(() => {
+      try {
+        launchTab?.close();
+      } catch (error) {
+        console.warn(
+          '[RustDesk Assets List] Could not automatically close launch tab:',
+          error
+        );
+      }
+    }, RUSTDESK_LAUNCH_TAB_CLOSE_DELAY);
   }
 
   function findValueByKey(
@@ -968,7 +1026,7 @@
     return '';
   }
 
-  function getTakeControlLinkFromAssetDocument(assetDoc, rawHtml = '', expectedAssetId = '') {
+  function getRustDeskLinkFromAssetDocument(assetDoc, rawHtml = '', expectedAssetId = '') {
     const expected = String(expectedAssetId);
     if (!/^\d+$/.test(expected)) return '';
     const rowScoped = assetDoc.nodeType === 1 && assetDoc.matches('tr, [role="row"]');
@@ -998,8 +1056,8 @@
 
     function readOwnField(record) {
       for (const fields of [record.properties, record.new_properties]) {
-        if (fields && Object.prototype.hasOwnProperty.call(fields, 'Take Control Link')) {
-          return normalizeUrl(fields['Take Control Link']);
+        if (fields && Object.prototype.hasOwnProperty.call(fields, 'RustDesk Link')) {
+          return normalizeUrl(fields['RustDesk Link']);
         }
       }
       return '';
@@ -1025,7 +1083,7 @@
 
     // With no embedded asset records, the explicit field on the requested asset
     // page (or the already-identified row) is the only remaining permitted source.
-    const fieldCell = assetDoc.querySelector('td[data-testid="Take Control Link"]');
+    const fieldCell = assetDoc.querySelector('td[data-testid="RustDesk Link"]');
     if (!fieldCell) return '';
     for (const anchor of fieldCell.querySelectorAll('a[href]')) {
       const value = normalizeUrl(anchor.getAttribute('href'));
@@ -1034,8 +1092,8 @@
     return normalizeUrl(fieldCell.textContent);
   }
 
-  function getTakeControlLinkFromRow(row) {
-    return getTakeControlLinkFromAssetDocument(row, '', getAssetIdFromRow(row));
+  function getRustDeskLinkFromRow(row) {
+    return getRustDeskLinkFromAssetDocument(row, '', getAssetIdFromRow(row));
   }
 
   function getRemoteAccessWrapper(
@@ -1103,7 +1161,7 @@
     dropdownGroup.className =
       'btn-group';
 
-    dropdownGroup.setAttribute('data-tns-takecontrol-assets-index-dropdown', 'true');
+    dropdownGroup.setAttribute('data-tns-rustdesk-assets-index-dropdown', 'true');
 
     dropdownGroup.innerHTML = `
       <a class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" href="#">
@@ -1134,12 +1192,12 @@
     );
   }
 
-  function removeExistingTakeControlItem(
+  function removeExistingRustDeskItem(
     wrapper
   ) {
     wrapper
       ?.querySelectorAll(
-        `li[${TAKECONTROL_ITEM_ATTR}]`
+        `li[${RUSTDESK_ITEM_ATTR}]`
       )
       .forEach(
         (item) =>
@@ -1147,7 +1205,7 @@
       );
   }
 
-  function addTakeControlToRow(row) {
+  function addRustDeskToRow(row) {
     const assetId =
       getAssetIdFromRow(
         row
@@ -1167,17 +1225,17 @@
       return;
     }
 
-    removeExistingTakeControlItem(
+    removeExistingRustDeskItem(
       wrapper
     );
 
-    const takeControlUrl =
-      getTakeControlLinkFromRow(
+    const rustDeskUrl =
+      getRustDeskLinkFromRow(
         row
       );
 
-    if (!takeControlUrl) {
-      wrapper.querySelectorAll('[data-tns-takecontrol-assets-index-dropdown]').forEach(group => group.remove());
+    if (!rustDeskUrl) {
+      wrapper.querySelectorAll('[data-tns-rustdesk-assets-index-dropdown]').forEach(group => group.remove());
       return;
     }
 
@@ -1190,39 +1248,39 @@
       return;
     }
 
-    const takeControlItem =
+    const rustDeskItem =
       document.createElement(
         'li'
       );
 
-    takeControlItem.setAttribute(
-      TAKECONTROL_ITEM_ATTR,
+    rustDeskItem.setAttribute(
+      RUSTDESK_ITEM_ATTR,
       'true'
     );
 
-    takeControlItem.setAttribute(
+    rustDeskItem.setAttribute(
       'data-asset-id',
       assetId
     );
 
-    const takeControlAnchor =
+    const rustDeskAnchor =
       document.createElement(
         'a'
       );
 
-    takeControlAnchor.href =
-      takeControlUrl;
+    rustDeskAnchor.href =
+      rustDeskUrl;
 
-    takeControlAnchor.target =
-      '_self';
+    rustDeskAnchor.target =
+      '_blank';
 
-    takeControlAnchor.rel =
+    rustDeskAnchor.rel =
       'noopener noreferrer';
 
-    takeControlAnchor.textContent =
-      'Take Control';
+    rustDeskAnchor.textContent =
+      'RustDesk';
 
-    takeControlAnchor.addEventListener(
+    rustDeskAnchor.addEventListener(
       'click',
       (event) => {
         if (
@@ -1235,14 +1293,14 @@
 
         event.preventDefault();
 
-        openTakeControlLaunchPage(
-          takeControlAnchor.href
+        openRustDeskLaunchPage(
+          rustDeskAnchor.href
         );
       }
     );
 
-    takeControlItem.appendChild(
-      takeControlAnchor
+    rustDeskItem.appendChild(
+      rustDeskAnchor
     );
 
     const screenConnectItem =
@@ -1252,12 +1310,12 @@
 
     if (screenConnectItem) {
       menu.insertBefore(
-        takeControlItem,
+        rustDeskItem,
         screenConnectItem
       );
     } else {
       menu.insertBefore(
-        takeControlItem,
+        rustDeskItem,
         menu.firstElementChild
       );
     }
@@ -1275,7 +1333,7 @@
       );
 
     rows.forEach(
-      addTakeControlToRow
+      addRustDeskToRow
     );
   }
 
@@ -1316,25 +1374,24 @@
   );
 })();
 
-// Original handler: Syncro Chat - Add TakeControl to Asset Remote Dropdown.js
+// Original handler: Syncro Chat - Add RustDesk to Asset Remote Dropdown.js
 (function () {
   'use strict';
 
-  const TAKECONTROL_ITEM_ATTR = 'data-tns-takecontrol-chat-menu-item';
-  const TAKECONTROL_LAUNCH_TAB_CLOSE_DELAY = 3000;
+  const RUSTDESK_ITEM_ATTR = 'data-tns-rustdesk-chat-menu-item';
+  const RUSTDESK_LAUNCH_TAB_CLOSE_DELAY = 3000;
 
-  const takeControlLinkCache = new Map();
+  const rustDeskLinkCache = new Map();
 
   function normalizeUrl(value) {
-    // Keep Base64 case and padding intact. Only accept a single endpoint command.
+    // Only an actual absolute link in RustDesk Link enables remote controls.
+    // Placeholder text and edit anchors must never resolve against the Syncro URL.
     if (typeof value !== 'string') return '';
     const trimmed = value.trim();
-    const match = trimmed.match(/^mspasp:\/\/([A-Za-z0-9+/]+={0,2})$/i);
-    if (!match || match[1].length > 2048 || match[1].length % 4 !== 0) return '';
+    if (!/^(?:https?|rustdesk):\/\//i.test(trimmed)) return '';
     try {
-      const command = atob(match[1]);
-      if (btoa(command) !== match[1] || !/^-s [A-Za-z0-9_-]+$/.test(command)) return '';
-      return 'mspasp://' + match[1];
+      const url = new URL(trimmed);
+      return ['http:', 'https:', 'rustdesk:'].includes(url.protocol) && url.hostname ? url.href : '';
     } catch {
       return '';
     }
@@ -1366,12 +1423,34 @@
     );
   }
 
-  function openTakeControlLaunchPage(takeControlUrl) {
-    const link = normalizeUrl(takeControlUrl);
-    if (!link) return;
-    // Launch synchronously from the click so the browser can open its handler.
-    // The installed console handles technician sign-in and endpoint authorization.
-    window.location.assign(link);
+  function openRustDeskLaunchPage(rustDeskUrl) {
+    let launchTab;
+
+    try {
+      launchTab = GM_openInTab(rustDeskUrl, {
+        active: true,
+        insert: true,
+        setParent: true
+      });
+    } catch (error) {
+      console.warn(
+        '[RustDesk Chat Button] Could not open RustDesk launch tab:',
+        error
+      );
+
+      return;
+    }
+
+    window.setTimeout(() => {
+      try {
+        launchTab?.close();
+      } catch (error) {
+        console.warn(
+          '[RustDesk Chat Button] Could not automatically close launch tab:',
+          error
+        );
+      }
+    }, RUSTDESK_LAUNCH_TAB_CLOSE_DELAY);
   }
 
   function getAssetIdFromUrl(url) {
@@ -1405,7 +1484,7 @@
     return '';
   }
 
-  function getTakeControlLinkFromAssetDocument(assetDoc, rawHtml = '', expectedAssetId = '') {
+  function getRustDeskLinkFromAssetDocument(assetDoc, rawHtml = '', expectedAssetId = '') {
     const expected = String(expectedAssetId);
     if (!/^\d+$/.test(expected)) return '';
     const rowScoped = assetDoc.nodeType === 1 && assetDoc.matches('tr, [role="row"]');
@@ -1435,8 +1514,8 @@
 
     function readOwnField(record) {
       for (const fields of [record.properties, record.new_properties]) {
-        if (fields && Object.prototype.hasOwnProperty.call(fields, 'Take Control Link')) {
-          return normalizeUrl(fields['Take Control Link']);
+        if (fields && Object.prototype.hasOwnProperty.call(fields, 'RustDesk Link')) {
+          return normalizeUrl(fields['RustDesk Link']);
         }
       }
       return '';
@@ -1462,7 +1541,7 @@
 
     // With no embedded asset records, the explicit field on the requested asset
     // page (or the already-identified row) is the only remaining permitted source.
-    const fieldCell = assetDoc.querySelector('td[data-testid="Take Control Link"]');
+    const fieldCell = assetDoc.querySelector('td[data-testid="RustDesk Link"]');
     if (!fieldCell) return '';
     for (const anchor of fieldCell.querySelectorAll('a[href]')) {
       const value = normalizeUrl(anchor.getAttribute('href'));
@@ -1471,15 +1550,15 @@
     return normalizeUrl(fieldCell.textContent);
   }
 
-  async function fetchTakeControlLinkFromAsset(assetUrl) {
+  async function fetchRustDeskLinkFromAsset(assetUrl) {
     const normalizedAssetUrl = new URL(assetUrl, window.location.origin).href;
 
     if (!normalizedAssetUrl) {
       return '';
     }
 
-    if (takeControlLinkCache.has(normalizedAssetUrl)) {
-      return await takeControlLinkCache.get(normalizedAssetUrl);
+    if (rustDeskLinkCache.has(normalizedAssetUrl)) {
+      return await rustDeskLinkCache.get(normalizedAssetUrl);
     }
 
     const promise = fetch(normalizedAssetUrl, {
@@ -1499,11 +1578,11 @@
           'text/html'
         );
 
-        return getTakeControlLinkFromAssetDocument(assetDoc, html, getAssetIdFromUrl(normalizedAssetUrl));
+        return getRustDeskLinkFromAssetDocument(assetDoc, html, getAssetIdFromUrl(normalizedAssetUrl));
       })
       .catch((error) => {
         console.warn(
-          '[TakeControl Chat Button] Could not fetch asset page:',
+          '[RustDesk Chat Button] Could not fetch asset page:',
           normalizedAssetUrl,
           error
         );
@@ -1511,7 +1590,7 @@
         return '';
       });
 
-    takeControlLinkCache.set(normalizedAssetUrl, promise);
+    rustDeskLinkCache.set(normalizedAssetUrl, promise);
 
     return await promise;
   }
@@ -1639,7 +1718,7 @@
     dropdownGroup.className =
       'btn-group';
 
-    dropdownGroup.setAttribute('data-tns-takecontrol-chat-dropdown', 'true');
+    dropdownGroup.setAttribute('data-tns-rustdesk-chat-dropdown', 'true');
 
     dropdownGroup.innerHTML = `
       <a class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" href="#">
@@ -1668,50 +1747,50 @@
     );
   }
 
-  function removeExistingTakeControlItem(remoteArea) {
+  function removeExistingRustDeskItem(remoteArea) {
     remoteArea
       ?.querySelectorAll(
-        `li[${TAKECONTROL_ITEM_ATTR}]`
+        `li[${RUSTDESK_ITEM_ATTR}]`
       )
       .forEach((item) =>
         item.remove()
       );
   }
 
-  function insertTakeControlMenuItem(
+  function insertRustDeskMenuItem(
     menu,
     assetId,
-    takeControlUrl
+    rustDeskUrl
   ) {
-    const takeControlItem =
+    const rustDeskItem =
       document.createElement('li');
 
-    takeControlItem.setAttribute(
-      TAKECONTROL_ITEM_ATTR,
+    rustDeskItem.setAttribute(
+      RUSTDESK_ITEM_ATTR,
       'true'
     );
 
-    takeControlItem.setAttribute(
+    rustDeskItem.setAttribute(
       'data-asset-id',
       assetId
     );
 
-    const takeControlAnchor =
+    const rustDeskAnchor =
       document.createElement('a');
 
-    takeControlAnchor.href =
-      takeControlUrl;
+    rustDeskAnchor.href =
+      rustDeskUrl;
 
-    takeControlAnchor.target =
-      '_self';
+    rustDeskAnchor.target =
+      '_blank';
 
-    takeControlAnchor.rel =
+    rustDeskAnchor.rel =
       'noopener noreferrer';
 
-    takeControlAnchor.textContent =
-      'Take Control';
+    rustDeskAnchor.textContent =
+      'RustDesk';
 
-    takeControlAnchor.addEventListener(
+    rustDeskAnchor.addEventListener(
       'click',
       (event) => {
         /*
@@ -1728,14 +1807,14 @@
          */
         event.preventDefault();
 
-        openTakeControlLaunchPage(
-          takeControlUrl
+        openRustDeskLaunchPage(
+          rustDeskUrl
         );
       }
     );
 
-    takeControlItem.appendChild(
-      takeControlAnchor
+    rustDeskItem.appendChild(
+      rustDeskAnchor
     );
 
     const screenConnectItem =
@@ -1743,12 +1822,12 @@
 
     if (screenConnectItem) {
       menu.insertBefore(
-        takeControlItem,
+        rustDeskItem,
         screenConnectItem
       );
     } else {
       menu.insertBefore(
-        takeControlItem,
+        rustDeskItem,
         menu.firstElementChild
       );
     }
@@ -1784,17 +1863,17 @@
       return;
     }
 
-    removeExistingTakeControlItem(
+    removeExistingRustDeskItem(
       remoteArea
     );
 
-    const takeControlUrl =
-      await fetchTakeControlLinkFromAsset(
+    const rustDeskUrl =
+      await fetchRustDeskLinkFromAsset(
         assetLink.href
       );
 
-    if (!takeControlUrl) {
-      remoteArea.querySelectorAll('[data-tns-takecontrol-chat-dropdown]').forEach(group => group.remove());
+    if (!rustDeskUrl) {
+      remoteArea.querySelectorAll('[data-tns-rustdesk-chat-dropdown]').forEach(group => group.remove());
       return;
     }
 
@@ -1809,16 +1888,16 @@
 
     if (
       menu.querySelector(
-        `li[${TAKECONTROL_ITEM_ATTR}][data-asset-id="${assetId}"]`
+        `li[${RUSTDESK_ITEM_ATTR}][data-asset-id="${assetId}"]`
       )
     ) {
       return;
     }
 
-    insertTakeControlMenuItem(
+    insertRustDeskMenuItem(
       menu,
       assetId,
-      takeControlUrl
+      rustDeskUrl
     );
   }
 
@@ -1906,30 +1985,31 @@
   );
 })();
 
-// Original handler: Syncro Tickets - Add TakeControl to Attached Asset Dropdown.js
+// Original handler: Syncro Tickets - Add RustDesk to Attached Asset Dropdown.js
 (function () {
   'use strict';
 
-  const TAKECONTROL_ITEM_ATTR =
-    'data-tns-takecontrol-ticket-menu-item';
+  const RUSTDESK_ITEM_ATTR =
+    'data-tns-rustdesk-ticket-menu-item';
 
   const ASSET_LINK_SELECTOR =
     'a[href*="/customer_assets/"]';
 
+  const RUSTDESK_LAUNCH_TAB_CLOSE_DELAY =
+    1000;
 
   const assetLinkCache =
     new Map();
 
   function normalizeUrl(value) {
-    // Keep Base64 case and padding intact. Only accept a single endpoint command.
+    // Only an actual absolute link in RustDesk Link enables remote controls.
+    // Placeholder text and edit anchors must never resolve against the Syncro URL.
     if (typeof value !== 'string') return '';
     const trimmed = value.trim();
-    const match = trimmed.match(/^mspasp:\/\/([A-Za-z0-9+/]+={0,2})$/i);
-    if (!match || match[1].length > 2048 || match[1].length % 4 !== 0) return '';
+    if (!/^(?:https?|rustdesk):\/\//i.test(trimmed)) return '';
     try {
-      const command = atob(match[1]);
-      if (btoa(command) !== match[1] || !/^-s [A-Za-z0-9_-]+$/.test(command)) return '';
-      return 'mspasp://' + match[1];
+      const url = new URL(trimmed);
+      return ['http:', 'https:', 'rustdesk:'].includes(url.protocol) && url.hostname ? url.href : '';
     } catch {
       return '';
     }
@@ -1970,12 +2050,40 @@
     );
   }
 
-  function openTakeControlLaunchPage(takeControlUrl) {
-    const link = normalizeUrl(takeControlUrl);
-    if (!link) return;
-    // Launch synchronously from the click so the browser can open its handler.
-    // The installed console handles technician sign-in and endpoint authorization.
-    window.location.assign(link);
+  function openRustDeskLaunchPage(
+    rustDeskUrl
+  ) {
+    let launchTab;
+
+    try {
+      launchTab =
+        GM_openInTab(
+          rustDeskUrl,
+          {
+            active: true,
+            insert: true,
+            setParent: true
+          }
+        );
+    } catch (error) {
+      console.warn(
+        '[RustDesk Ticket Button] Could not open RustDesk launch tab:',
+        error
+      );
+
+      return;
+    }
+
+    window.setTimeout(() => {
+      try {
+        launchTab?.close();
+      } catch (error) {
+        console.warn(
+          '[RustDesk Ticket Button] Could not automatically close launch tab:',
+          error
+        );
+      }
+    }, RUSTDESK_LAUNCH_TAB_CLOSE_DELAY);
   }
 
   function decodeHtml(value) {
@@ -2077,7 +2185,7 @@
     return '';
   }
 
-  function getTakeControlLinkFromAssetDocument(assetDoc, rawHtml = '', expectedAssetId = '') {
+  function getRustDeskLinkFromAssetDocument(assetDoc, rawHtml = '', expectedAssetId = '') {
     const expected = String(expectedAssetId);
     if (!/^\d+$/.test(expected)) return '';
     const rowScoped = assetDoc.nodeType === 1 && assetDoc.matches('tr, [role="row"]');
@@ -2107,8 +2215,8 @@
 
     function readOwnField(record) {
       for (const fields of [record.properties, record.new_properties]) {
-        if (fields && Object.prototype.hasOwnProperty.call(fields, 'Take Control Link')) {
-          return normalizeUrl(fields['Take Control Link']);
+        if (fields && Object.prototype.hasOwnProperty.call(fields, 'RustDesk Link')) {
+          return normalizeUrl(fields['RustDesk Link']);
         }
       }
       return '';
@@ -2134,7 +2242,7 @@
 
     // With no embedded asset records, the explicit field on the requested asset
     // page (or the already-identified row) is the only remaining permitted source.
-    const fieldCell = assetDoc.querySelector('td[data-testid="Take Control Link"]');
+    const fieldCell = assetDoc.querySelector('td[data-testid="RustDesk Link"]');
     if (!fieldCell) return '';
     for (const anchor of fieldCell.querySelectorAll('a[href]')) {
       const value = normalizeUrl(anchor.getAttribute('href'));
@@ -2143,7 +2251,7 @@
     return normalizeUrl(fieldCell.textContent);
   }
 
-  async function fetchTakeControlLinkFromAsset(
+  async function fetchRustDeskLinkFromAsset(
     assetUrl
   ) {
     const normalizedAssetUrl =
@@ -2192,13 +2300,13 @@
                 'text/html'
               );
 
-            return getTakeControlLinkFromAssetDocument(assetDoc, html, getAssetIdFromUrl(normalizedAssetUrl));
+            return getRustDeskLinkFromAssetDocument(assetDoc, html, getAssetIdFromUrl(normalizedAssetUrl));
           }
         )
         .catch(
           (error) => {
             console.warn(
-              '[TakeControl Ticket Button] Could not fetch asset page:',
+              '[RustDesk Ticket Button] Could not fetch asset page:',
               normalizedAssetUrl,
               error
             );
@@ -2267,12 +2375,12 @@
     );
   }
 
-  function removeExistingTakeControlItem(
+  function removeExistingRustDeskItem(
     remoteCell
   ) {
     remoteCell
       ?.querySelectorAll(
-        `li[${TAKECONTROL_ITEM_ATTR}]`
+        `li[${RUSTDESK_ITEM_ATTR}]`
       )
       .forEach(
         (item) =>
@@ -2330,7 +2438,7 @@
     dropdownGroup.className =
       'btn-group';
 
-    dropdownGroup.setAttribute('data-tns-takecontrol-ticket-dropdown', 'true');
+    dropdownGroup.setAttribute('data-tns-rustdesk-ticket-dropdown', 'true');
 
     dropdownGroup.innerHTML = `
       <a class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" href="#">
@@ -2360,9 +2468,9 @@
     );
   }
 
-  function addTakeControlToRemoteDropdown(
+  function addRustDeskToRemoteDropdown(
     assetLink,
-    takeControlUrl
+    rustDeskUrl
   ) {
     const assetId =
       getAssetIdFromUrl(
@@ -2382,12 +2490,12 @@
       return;
     }
 
-    removeExistingTakeControlItem(
+    removeExistingRustDeskItem(
       remoteCell
     );
 
-    if (!takeControlUrl) {
-      remoteCell.querySelectorAll('[data-tns-takecontrol-ticket-dropdown]').forEach(group => group.remove());
+    if (!rustDeskUrl) {
+      remoteCell.querySelectorAll('[data-tns-rustdesk-ticket-dropdown]').forEach(group => group.remove());
       return;
     }
 
@@ -2401,34 +2509,34 @@
       return;
     }
 
-    const takeControlItem =
+    const rustDeskItem =
       document.createElement(
         'li'
       );
 
-    takeControlItem.setAttribute(
-      TAKECONTROL_ITEM_ATTR,
+    rustDeskItem.setAttribute(
+      RUSTDESK_ITEM_ATTR,
       'true'
     );
 
-    const takeControlAnchor =
+    const rustDeskAnchor =
       document.createElement(
         'a'
       );
 
-    takeControlAnchor.href =
-      takeControlUrl;
+    rustDeskAnchor.href =
+      rustDeskUrl;
 
-    takeControlAnchor.target =
-      '_self';
+    rustDeskAnchor.target =
+      '_blank';
 
-    takeControlAnchor.rel =
+    rustDeskAnchor.rel =
       'noopener noreferrer';
 
-    takeControlAnchor.textContent =
-      'Take Control';
+    rustDeskAnchor.textContent =
+      'RustDesk';
 
-    takeControlAnchor.addEventListener(
+    rustDeskAnchor.addEventListener(
       'click',
       (event) => {
         if (
@@ -2441,14 +2549,14 @@
 
         event.preventDefault();
 
-        openTakeControlLaunchPage(
-          takeControlAnchor.href
+        openRustDeskLaunchPage(
+          rustDeskAnchor.href
         );
       }
     );
 
-    takeControlItem.appendChild(
-      takeControlAnchor
+    rustDeskItem.appendChild(
+      rustDeskAnchor
     );
 
     const screenConnectItem =
@@ -2458,12 +2566,12 @@
 
     if (screenConnectItem) {
       menu.insertBefore(
-        takeControlItem,
+        rustDeskItem,
         screenConnectItem
       );
     } else {
       menu.insertBefore(
-        takeControlItem,
+        rustDeskItem,
         menu.firstElementChild
       );
     }
@@ -2535,14 +2643,14 @@
       const assetLink of
       assetLinks
     ) {
-      const takeControlUrl =
-        await fetchTakeControlLinkFromAsset(
+      const rustDeskUrl =
+        await fetchRustDeskLinkFromAsset(
           assetLink.href
         );
 
-      addTakeControlToRemoteDropdown(
+      addRustDeskToRemoteDropdown(
         assetLink,
-        takeControlUrl
+        rustDeskUrl
       );
     }
   }
@@ -2588,16 +2696,16 @@
 (function () {
   'use strict';
   const assetLinkCache = new Map();
+  const RUSTDESK_LAUNCH_TAB_CLOSE_DELAY = 1000;
   function normalizeUrl(value) {
-    // Keep Base64 case and padding intact. Only accept a single endpoint command.
+    // Only an actual absolute link in RustDesk Link enables remote controls.
+    // Placeholder text and edit anchors must never resolve against the Syncro URL.
     if (typeof value !== 'string') return '';
     const trimmed = value.trim();
-    const match = trimmed.match(/^mspasp:\/\/([A-Za-z0-9+/]+={0,2})$/i);
-    if (!match || match[1].length > 2048 || match[1].length % 4 !== 0) return '';
+    if (!/^(?:https?|rustdesk):\/\//i.test(trimmed)) return '';
     try {
-      const command = atob(match[1]);
-      if (btoa(command) !== match[1] || !/^-s [A-Za-z0-9_-]+$/.test(command)) return '';
-      return 'mspasp://' + match[1];
+      const url = new URL(trimmed);
+      return ['http:', 'https:', 'rustdesk:'].includes(url.protocol) && url.hostname ? url.href : '';
     } catch {
       return '';
     }
@@ -2638,12 +2746,40 @@
     );
   }
 
-  function openTakeControlLaunchPage(takeControlUrl) {
-    const link = normalizeUrl(takeControlUrl);
-    if (!link) return;
-    // Launch synchronously from the click so the browser can open its handler.
-    // The installed console handles technician sign-in and endpoint authorization.
-    window.location.assign(link);
+  function openRustDeskLaunchPage(
+    rustDeskUrl
+  ) {
+    let launchTab;
+
+    try {
+      launchTab =
+        GM_openInTab(
+          rustDeskUrl,
+          {
+            active: true,
+            insert: true,
+            setParent: true
+          }
+        );
+    } catch (error) {
+      console.warn(
+        '[RustDesk Ticket Button] Could not open RustDesk launch tab:',
+        error
+      );
+
+      return;
+    }
+
+    window.setTimeout(() => {
+      try {
+        launchTab?.close();
+      } catch (error) {
+        console.warn(
+          '[RustDesk Ticket Button] Could not automatically close launch tab:',
+          error
+        );
+      }
+    }, RUSTDESK_LAUNCH_TAB_CLOSE_DELAY);
   }
 
   function decodeHtml(value) {
@@ -2723,7 +2859,7 @@
     return '';
   }
 
-  function getTakeControlLinkFromAssetDocument(assetDoc, rawHtml = '', expectedAssetId = '') {
+  function getRustDeskLinkFromAssetDocument(assetDoc, rawHtml = '', expectedAssetId = '') {
     const expected = String(expectedAssetId);
     if (!/^\d+$/.test(expected)) return '';
     const rowScoped = assetDoc.nodeType === 1 && assetDoc.matches('tr, [role="row"]');
@@ -2753,8 +2889,8 @@
 
     function readOwnField(record) {
       for (const fields of [record.properties, record.new_properties]) {
-        if (fields && Object.prototype.hasOwnProperty.call(fields, 'Take Control Link')) {
-          return normalizeUrl(fields['Take Control Link']);
+        if (fields && Object.prototype.hasOwnProperty.call(fields, 'RustDesk Link')) {
+          return normalizeUrl(fields['RustDesk Link']);
         }
       }
       return '';
@@ -2780,7 +2916,7 @@
 
     // With no embedded asset records, the explicit field on the requested asset
     // page (or the already-identified row) is the only remaining permitted source.
-    const fieldCell = assetDoc.querySelector('td[data-testid="Take Control Link"]');
+    const fieldCell = assetDoc.querySelector('td[data-testid="RustDesk Link"]');
     if (!fieldCell) return '';
     for (const anchor of fieldCell.querySelectorAll('a[href]')) {
       const value = normalizeUrl(anchor.getAttribute('href'));
@@ -2789,7 +2925,7 @@
     return normalizeUrl(fieldCell.textContent);
   }
 
-  async function fetchTakeControlLinkFromAsset(
+  async function fetchRustDeskLinkFromAsset(
     assetUrl
   ) {
     const normalizedAssetUrl =
@@ -2838,13 +2974,13 @@
                 'text/html'
               );
 
-            return getTakeControlLinkFromAssetDocument(assetDoc, html, getAssetIdFromUrl(normalizedAssetUrl));
+            return getRustDeskLinkFromAssetDocument(assetDoc, html, getAssetIdFromUrl(normalizedAssetUrl));
           }
         )
         .catch(
           (error) => {
             console.warn(
-              '[TakeControl Ticket Button] Could not fetch asset page:',
+              '[RustDesk Ticket Button] Could not fetch asset page:',
               normalizedAssetUrl,
               error
             );
@@ -2862,8 +2998,8 @@
   }
 
 
-    const ITEM_ATTR = 'data-tns-takecontrol-table-menu-item';
-    const GROUP_ATTR = 'data-tns-takecontrol-table-dropdown';
+    const ITEM_ATTR = 'data-tns-rustdesk-table-menu-item';
+    const GROUP_ATTR = 'data-tns-rustdesk-table-dropdown';
     let pending = false;
 
     function isSupportedPage() {
@@ -2962,15 +3098,15 @@
         if (!asset) continue;
         const remoteCell = getRemoteCell(row, asset.id);
         if (!remoteCell) continue;
-        const takeControlUrl = getTakeControlLinkFromAssetDocument(row, '', asset.id) ||
-          await fetchTakeControlLinkFromAsset(asset.url);
+        const rustDeskUrl = getRustDeskLinkFromAssetDocument(row, '', asset.id) ||
+          await fetchRustDeskLinkFromAsset(asset.url);
         // A slow lookup must not attach the previous asset's link to a reused row.
         if (!row.isConnected || location.pathname !== pagePath ||
             getRowAsset(row)?.id !== asset.id || getRemoteCell(row, asset.id) !== remoteCell) continue;
         // Retain the original scripts' remove/recreate behavior on each redraw.
-        remoteCell.querySelectorAll(`[${ITEM_ATTR}], [data-tns-takecontrol-table-button]`)
+        remoteCell.querySelectorAll(`[${ITEM_ATTR}], [data-tns-rustdesk-table-button]`)
           .forEach(item => item.remove());
-        if (!takeControlUrl) {
+        if (!rustDeskUrl) {
           remoteCell.querySelectorAll(`[${GROUP_ATTR}]`).forEach(group => group.remove());
           continue;
         }
@@ -2978,14 +3114,14 @@
         const item = document.createElement('li');
         item.setAttribute(ITEM_ATTR, asset.id);
         const anchor = document.createElement('a');
-        anchor.href = takeControlUrl;
-        anchor.target = '_self';
+        anchor.href = rustDeskUrl;
+        anchor.target = '_blank';
         anchor.rel = 'noopener noreferrer';
-        anchor.textContent = 'Take Control';
+        anchor.textContent = 'RustDesk';
         anchor.addEventListener('click', event => {
           if (shouldUseNativeNavigation(event)) return;
           event.preventDefault();
-          openTakeControlLaunchPage(anchor.href);
+          openRustDeskLaunchPage(anchor.href);
         });
         item.appendChild(anchor);
         const screenConnect = Array.from(menu.querySelectorAll('li')).find(li =>
@@ -3001,7 +3137,7 @@
       window.setTimeout(() => {
         pending = false;
         if (isSupportedPage()) processRows().catch(error =>
-          console.warn('[TakeControl Tables] Could not update remote controls:', error)
+          console.warn('[RustDesk Tables] Could not update remote controls:', error)
         );
       }, 500);
     }

@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         Syncro Tickets - Duration Helper
 // @namespace    https://texomans.com/
-// @version      2.0.0
+// @version      2.0.1
 // @description  Bidirectional labor duration presets, custom durations, date rollover and Undo for Syncro tickets.
 // @author       Texoma Network Solutions
-// @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Duration%20Helper.js
-// @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Duration%20Helper.js
+// @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Duration%20Helper.user.js
+// @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Duration%20Helper.user.js
 // @match        https://*.syncromsp.com/tickets/*
 // @run-at       document-idle
 // @grant        GM_getValue
