@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syncro Tickets - My Ticket Timers
 // @namespace    https://texomans.com/
-// @version      1.0.0
+// @version      1.0.1
 // @description  Pin Syncro's existing timer dropdown and resume or pause its tickets.
 // @match        https://*.syncromsp.com/*
 // @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro-Tickets-My-Ticket-Timers.user.js
@@ -14,6 +14,8 @@
     'use strict';
 
     const activePath = '/tickets/active_timers';
+    const menuSelector = '.dropdown-menu, [role="menu"], .f-dropdown';
+    const timerMarker = '.ticket-timer, [data-timer-id], [data-ticket-timer-id]';
     const pinKey = 'tns-my-ticket-timers-pinned';
     const styleId = 'tns-native-timer-style';
     const openInterval = 20_000;
@@ -68,7 +70,6 @@
 
     let pinned = localStorage.getItem(pinKey) === 'true';
     let menu;
-    let trigger;
     let status;
     let refreshTask;
     let lastRefresh = 0;
@@ -78,51 +79,67 @@
     const pending = new Set();
 
     function getNativeMenu() {
-        const headers = document.querySelectorAll(
-            '#user-menu-partial, #section_header, .syncro-top-nav-container'
+        const links = document.querySelectorAll(
+            ':is(#user-menu-partial, #section_header, .syncro-top-nav-container) a[href*="/tickets/active_timers"]'
         );
-        for (const header of headers) {
-            const link = [...header.querySelectorAll('a[href]')].find(anchor =>
-                anchor.origin === location.origin &&
-                anchor.pathname.replace(/\/$/, '') === activePath
+        let hiddenMenu = null;
+        for (const link of links) {
+            if (link.origin !== location.origin || link.pathname.replace(/\/$/, '') !== activePath ||
+                !/^all active timers$/i.test(link.textContent.trim().replace(/\s+/g, ' '))) continue;
+            const dropdown = link.closest(menuSelector);
+            if (!dropdown || !getTicketLinks(dropdown).length) continue;
+            const hasOtherNavigation = [...dropdown.querySelectorAll('a[href]')].some(anchor =>
+                anchor.closest(menuSelector) === dropdown && anchor.origin === location.origin &&
+                !anchor.getAttribute('href').startsWith('#') &&
+                anchor.pathname.replace(/\/$/, '') !== activePath && !getTicketId(anchor)
             );
-            const dropdown = link?.closest('.dropdown-menu, [role="menu"], .f-dropdown');
-            if (dropdown && header.contains(dropdown)) return dropdown;
+            if (hasOtherNavigation) continue;
+            if (isOpen(dropdown)) return dropdown;
+            hiddenMenu ??= dropdown;
         }
-        return null;
+        return hiddenMenu;
     }
 
-    function getNativeTrigger(dropdown) {
-        if (dropdown.id) {
-            const labelledBy = dropdown.getAttribute('aria-labelledby');
-            if (labelledBy) {
-                const label = document.getElementById(labelledBy);
-                if (label && !dropdown.contains(label)) return label;
-            }
+    function getTicketId(link) {
+        if (link.origin !== location.origin) return null;
+        return /^\/tickets\/(\d+)\/?$/.exec(link.pathname)?.[1] ?? null;
+    }
+
+    function getTimerRow(link, dropdown, ticketId) {
+        let row = link;
+        for (let parent = link.parentElement; parent && parent !== dropdown; parent = parent.parentElement) {
+            const hasOtherLinks = [...parent.querySelectorAll('a[href]')].some(anchor =>
+                anchor.origin === location.origin && anchor.pathname !== link.pathname &&
+                getTicketId(anchor) !== ticketId
+            );
+            if (hasOtherLinks) break;
+            row = parent;
         }
-        const wrapper = dropdown.closest('.dropdown, .btn-group');
-        return [...(wrapper || dropdown.parentElement).querySelectorAll(
-            '[data-toggle="dropdown"], [data-bs-toggle="dropdown"], .dropdown-toggle, [aria-haspopup]'
-        )].find(element => !dropdown.contains(element));
+        return row;
     }
 
     function getTicketLinks(dropdown) {
         const seen = new Set();
         return [...dropdown.querySelectorAll('a[href]')].flatMap(link => {
-            const match = /^\/tickets\/(\d+)\/?$/.exec(link.pathname);
-            if (link.origin !== location.origin || !match || seen.has(match[1])) return [];
-            seen.add(match[1]);
-            return [{ link, ticketId: match[1] }];
+            const ticketId = getTicketId(link);
+            if (!ticketId || link.closest(menuSelector) !== dropdown || seen.has(ticketId)) return [];
+            const row = getTimerRow(link, dropdown, ticketId);
+            const hasTimer = row.matches(timerMarker) || row.querySelector(timerMarker) ||
+                /\b\d+:\d{2}(?::\d{2})?\b/.test(row.textContent);
+            if (!hasTimer) return [];
+            seen.add(ticketId);
+            return [{ link, row, ticketId }];
         });
     }
 
-    function getInlineTimerId(link, dropdown) {
-        for (let parent = link; parent && parent !== dropdown; parent = parent.parentElement) {
-            if (getTicketLinks(parent).length > 1 || parent.querySelector('a[href="/tickets/active_timers"]')) break;
-            const nodes = [parent, ...parent.querySelectorAll('[data-timer-id], [data-ticket-timer-id]')];
+    function getInlineTimerId(link, row) {
+        const selector = '[data-timer-id], [data-ticket-timer-id]';
+        for (let parent = link; parent; parent = parent.parentElement) {
+            const nodes = [parent, ...parent.querySelectorAll(selector)];
             const ids = new Set(nodes.map(node => node.dataset.timerId || node.dataset.ticketTimerId)
                 .filter(value => value && /^\d+$/.test(value)));
             if (ids.size === 1) return [...ids][0];
+            if (parent === row) break;
         }
         return null;
     }
@@ -159,9 +176,20 @@
         setPinned(dropdown, pin);
     }
 
+    function unmount() {
+        if (!menu) return;
+        menu.removeAttribute('data-tns-timer-pinned');
+        menu.removeAttribute('data-tns-native-timer-menu');
+        menu.style.removeProperty('--tns-timer-menu-shift');
+        for (const node of menu.querySelectorAll('[data-tns-timer-pin-wrap], [data-tns-timer-action-wrap]')) {
+            node.remove();
+        }
+        status = null;
+        ticketTimers.clear();
+    }
+
     function isOpen(dropdown) {
-        return pinned || trigger?.getAttribute('aria-expanded') === 'true' ||
-            (dropdown.getClientRects().length > 0 && getComputedStyle(dropdown).visibility !== 'hidden');
+        return dropdown.getClientRects().length > 0 && getComputedStyle(dropdown).visibility === 'visible';
     }
 
     function keepMenuInViewport(dropdown) {
@@ -198,8 +226,8 @@
         const result = new Map();
         const links = getTicketLinks(dropdown);
         const needsLookup = new Set();
-        for (const { link, ticketId } of links) {
-            const id = getInlineTimerId(link, dropdown) || ticketTimers.get(ticketId)?.id;
+        for (const { link, row, ticketId } of links) {
+            const id = getInlineTimerId(link, row) || ticketTimers.get(ticketId)?.id;
             if (id && Object.hasOwn(durations, id)) result.set(ticketId, { id, ...durations[id] });
             else needsLookup.add(ticketId);
         }
@@ -267,6 +295,9 @@
         if (refreshTask) return refreshTask;
         const dropdown = menu;
         if (!dropdown?.isConnected || !isOpen(dropdown) || document.hidden) return Promise.resolve(false);
+        const statusNode = status;
+        const isCurrent = () => status === statusNode && menu === dropdown &&
+            isOpen(dropdown) && getNativeMenu() === dropdown;
         lastRefresh = Date.now();
         refreshTask = (async () => {
             try {
@@ -275,15 +306,16 @@
                 if (!durations || typeof durations !== 'object' || Array.isArray(durations)) {
                     throw new Error('Unexpected timer data');
                 }
+                if (!isCurrent()) return false;
                 const timers = await resolveTimers(dropdown, durations);
-                if (menu !== dropdown || !dropdown.isConnected) return false;
+                if (!isCurrent()) return false;
                 ticketTimers = timers;
                 const controls = draw(dropdown);
                 setStatus(controls < getTicketLinks(dropdown).length ?
                     'Some timers could not be matched. Open All Active Timers for those controls.' : '');
                 return true;
             } catch {
-                if (menu === dropdown) {
+                if (isCurrent()) {
                     ticketTimers = new Map();
                     draw(dropdown);
                     setStatus('Could not load timer controls. Open All Active Timers.');
@@ -320,6 +352,7 @@
         if (pending.has(ticketId)) return;
         const initial = ticketTimers.get(ticketId);
         if (!initial) return;
+        const actionStatus = status;
         const shouldPause = initial.running === true;
         pending.add(ticketId);
         draw(menu);
@@ -353,22 +386,21 @@
         } finally {
             pending.delete(ticketId);
             if (menu?.isConnected) draw(menu);
-            if (message) setStatus(message);
+            if (message && status === actionStatus) setStatus(message);
         }
     }
 
     function sync() {
-        const dropdown = menu?.isConnected ? menu : getNativeMenu();
+        const dropdown = getNativeMenu();
         if (dropdown !== menu) {
-            menu?.removeAttribute('data-tns-timer-pinned');
+            unmount();
             menu = dropdown;
-            trigger = dropdown && getNativeTrigger(dropdown);
             openPreviously = false;
             lastRefresh = 0;
         }
         if (!menu) return;
         const pin = menu.querySelector('[data-tns-timer-pin]');
-        if (!pin) {
+        if (!pin && (pinned || isOpen(menu))) {
             mount(menu);
             openPreviously = false;
         }
