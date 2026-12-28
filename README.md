@@ -1,6 +1,6 @@
 # Syncro Tampermonkey
 
-[![License · Community use](docs/badges/license.svg)](LICENSE.md) [![Userscripts · 21](docs/badges/userscripts.svg)](#available-scripts) [![Platform · Syncro](docs/badges/platform.svg)](#quick-start) [![Extension · Tampermonkey](docs/badges/extension.svg)](#installation) [![Last commit](https://img.shields.io/github/last-commit/texomans/Syncro-TamperMonkey?label=Last%20commit&labelColor=30343B&color=465766&style=flat)](https://github.com/texomans/Syncro-TamperMonkey/commits/main/)
+[![License · Community use](docs/badges/license.svg)](LICENSE.md) [![Userscripts · 22](docs/badges/userscripts.svg)](#available-scripts) [![Platform · Syncro](docs/badges/platform.svg)](#quick-start) [![Extension · Tampermonkey](docs/badges/extension.svg)](#installation) [![Last commit](https://img.shields.io/github/last-commit/texomans/Syncro-TamperMonkey?label=Last%20commit&labelColor=30343B&color=465766&style=flat)](https://github.com/texomans/Syncro-TamperMonkey/commits/main/)
 
 A collection of independent Tampermonkey userscripts developed and maintained by Texoma Network Solutions to enhance the Syncro web interface. Install only the scripts you need.
 
@@ -19,7 +19,7 @@ New to Syncro userscripts? [Install Tampermonkey](https://www.tampermonkey.net/)
 
 Review the permissions, install the script and refresh Syncro. If a link opens raw JavaScript, follow the [installation steps](#installation).
 
-[Browse all 21 scripts](#available-scripts) · [Setup notes](#configuration-and-prerequisites) · [License](#license)
+[Browse all 22 scripts](#available-scripts) · [Setup notes](#configuration-and-prerequisites) · [License](#license)
 
 ## Installation
 
@@ -270,6 +270,7 @@ The version numbers below reflect the current versions in this repository. Each 
 
 | Script | Version | Description and usage |
 | --- | --- | --- |
+| **Pendo Privacy Guard** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20Pendo%20Privacy%20Guard.user.js) | 1.0.0 | Keeps Syncro’s **?** Resource Center available while limiting Pendo analytics and Session Replay. See [setup and DNS exceptions](#pendo-privacy-guard-and-dns-filtering). |
 | **WAV Download Fix** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20WAV%20Download%20Fix.user.js) | 1.1.5 | Intercepts Syncro attachment download links, validates WAV content and offers a **Save WAV** action with the correct file extension/audio type. Non-WAV links return to native handling; Tampermonkey also offers Save WAV from attachment link. Downloads use the authenticated browser session, not an external conversion service. **Requires [tenant configuration](#wav-download-setup).** |
 | **Registry Editor Scroll Fix** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Registry%20Editor%20Scroll%20Fix.user.js) | 1.2.5 | Restores independent vertical scrolling in Syncro Live's registry tree and values panes. Constrains their layout to the available viewport; does not edit registry values. |
 | **Scripts - Expandable Descriptions** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Scripts%20-%20Truncate%20Descriptions.user.js) | 1.0.3 | Collapses long script-library descriptions to one line and adds a per-row expand/collapse control when the description overflows. Keeps short descriptions unchanged; does not edit or truncate the saved script text. |
@@ -370,6 +371,48 @@ This script is especially useful for MSPs that run scheduled password rotation s
 - Take Control: create/populate the asset custom field `Take Control Link` with the valid device-specific Take Control protocol link.
 - The scripts add browser launch controls only; configure and deploy the appropriate remote-access products, clients, permissions and security controls separately. Only launch sessions for devices you are authorized to support.
 - Asset links may be retrieved from the authenticated Syncro asset page when not available in the current view.
+
+### Pendo Privacy Guard and DNS filtering
+
+We built this script when our DNS filter blocked Pendo and Syncro’s **?** button stopped opening **Help, Plans & Resources**. We wanted technicians to keep access to support and release notes while limiting the activity data sent to Pendo.
+
+**Why use a browser script?** Syncro loads Pendo's JavaScript from `cdn.pendo.io`. Pendo can use `data.pendo.io` for [both the guide list and telemetry](https://support.pendo.io/hc/en-us/articles/360032209131-Content-Security-Policy-CSP). A DNS filter sees the hostname and cannot distinguish those requests. Privacy Guard runs at page start, asks Pendo to disable analytics and Session Replay, and blocks known telemetry requests such as `/data/ptm.gif/` while letting the Help menu load. It checks again when Pendo initializes or restarts.
+
+**If Help already works, leave your DNS rules alone.** Otherwise, install the guard first, check your DNS query log and allow only the blocked hosts listed above. Limit exceptions to the devices or profiles that use Syncro where possible. Avoid allowing all of `pendo.io`.
+
+| DNS filter | Where to add an exception |
+| --- | --- |
+| [AdGuard Home](https://adguard-dns.io/kb/general/dns-filtering-syntax/) | Under **Filters → Custom filtering rules**, add the applicable lines below. |
+| [Pi-hole](https://docs.pi-hole.net/group_management/) | Under **Domains**, add each hostname as an exact allowlist entry. Assign the entry to the appropriate client group. |
+| NextDNS | Add each hostname to the **Allowlist** of the profile used by your Syncro devices. |
+| [Control D](https://docs.controld.com/docs/custom-rules) | Create a **Bypass** custom rule for each hostname in the relevant profile. |
+| [ScoutDNS](https://www.scoutdns.com/docs/working-with-whitelist-and-blacklist/) | Add **Allow** rules with **Match (exact)** to a custom list attached to the relevant policy. |
+
+For **AdGuard Home**, use one rule per hostname. These examples apply to every client using that resolver unless you restrict them with the `$client` modifier.
+
+```text
+@@|cdn.pendo.io^
+@@|data.pendo.io^
+```
+
+**Verify the result.** Refresh Syncro, open **?**, and try it again after navigating to another page. In our tests, Help worked and the browser's Network panel showed no `ptm.gif` requests. We couldn’t independently verify Session Replay because its controls were unavailable in our test session.
+
+**Privacy limits.** DNS exceptions also apply outside Syncro, where this script offers no protection. Keep your browser's other privacy controls enabled where compatible. The guard cannot guarantee that every telemetry request is blocked, particularly from separate workers or new endpoints.
+
+<details>
+<summary>Help still won't open after you allow the hosts?</summary>
+
+Check for blocked guide requests in your browser. Once access is restored, Pendo may still skip guide loading because it saved a [blocked-guides flag](https://web-sdk.pendo.io/cookies/localstorage/). In the affected browser profile, open the Syncro page and run this in the developer console to remove only that site's Pendo guide-block flags.
+
+```javascript
+Object.keys(localStorage)
+    .filter(key => key.startsWith('_pendo_guides_blocked'))
+    .forEach(key => localStorage.removeItem(key));
+```
+
+Hard-refresh the page and try **?** again. This leaves your cookies and other local storage entries intact.
+
+</details>
 
 ### WAV download setup
 
