@@ -4,8 +4,8 @@
 // @version      1.0.1
 // @description  Pin Syncro's existing timer dropdown and resume or pause its tickets.
 // @match        https://*.syncromsp.com/*
-// @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro-Tickets-My-Ticket-Timers.user.js
-// @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro-Tickets-My-Ticket-Timers.user.js
+// @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20My%20Ticket%20Timers.user.js
+// @downloadURL  https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20My%20Ticket%20Timers.user.js
 // @run-at       document-idle
 // @grant        none
 // ==/UserScript==

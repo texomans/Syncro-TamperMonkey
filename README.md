@@ -14,7 +14,7 @@ New to Syncro userscripts? [Install Tampermonkey](https://www.tampermonkey.net/)
 | --- | --- | --- |
 | **Associated Assets** | See linked devices in the Tickets list and open an asset in one click. | [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Associated%20Assets.user.js) |
 | **Associated Appointments** | See the next appointment beside each ticket and open the badge for details. | [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Associated%20Appointments.user.js) |
-| **My Ticket Timers** | Pause or resume a timer from the stopwatch menu and pin the menu open. | [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro-Tickets-My-Ticket-Timers.user.js) |
+| **My Ticket Timers** | Pause or resume a timer from the stopwatch menu and pin the menu open. | [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20My%20Ticket%20Timers.user.js) |
 | **Copy Toolbar and Sticky Header** | Copy ticket details and keep the header in view as you scroll on desktop. | [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Copy%20Toolbar%20and%20Sticky%20Header.user.js) |
 
 Review the permissions, install the script and refresh Syncro. If a link opens raw JavaScript, follow the [installation steps](#installation).
@@ -93,7 +93,7 @@ The version numbers below reflect the current versions in this repository. Each 
 | **Copy Toolbar and Sticky Header** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Copy%20Toolbar%20and%20Sticky%20Header.user.js) | 1.2.2 | Adds Copy URL, Copy Ticket and Copy Details buttons, plus a dropdown for customer, contact, phone, mobile, email and address. Adds collapsible sticky desktop headers to ticket and asset detail pages, accounting for notifications/reminders and Guided Resolution. Sticky behavior is disabled at viewport widths of 900 px or less; ticket copy tools remain available. |
 | **Customer Quick Links** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Customer%20Quick%20Links.user.js) | 1.0.5 | Adds a ticket-page menu with shortcuts to the current customer's Customer Page, All Tickets, Assets and End Users. Opens links in new tabs and tries to discover the customer's native links when needed. |
 | **Duration Helper** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20Duration%20Helper.user.js) | 2.0.1 | Adds customizable presets, custom durations, incremental adjustments and Undo to the Labor Log modal and ticket Comment form. **Keep start** or **Keep end** calculates the opposite time, including overnight entries and date adjustments. Supports light and dark themes. Settings are managed through the Tampermonkey menu. See [Duration Helper setup](#duration-helper-setup). |
-| **My Ticket Timers** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro-Tickets-My-Ticket-Timers.user.js) | 1.0.0 | Adds **Resume**, **Pause**, and **Pin** to Syncro’s existing stopwatch dropdown. See [My Ticket Timers setup](#my-ticket-timers-setup). |
+| **My Ticket Timers** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20My%20Ticket%20Timers.user.js) | 1.0.1 | Adds **Resume**, **Pause**, and **Pin** to Syncro’s existing stopwatch dropdown. See [My Ticket Timers setup](#my-ticket-timers-setup). |
 
 <details>
 <summary>Screenshots · Associated Assets</summary>
@@ -324,7 +324,7 @@ If upgrading from v1.1.6, disable or remove the old Duration Helper before insta
 
 ### My Ticket Timers setup
 
-1. [Install My Ticket Timers in Tampermonkey](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro-Tickets-My-Ticket-Timers.user.js) and reload Syncro.
+1. [Install My Ticket Timers in Tampermonkey](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Tickets%20-%20My%20Ticket%20Timers.user.js) and reload Syncro.
 2. Open Syncro’s stopwatch dropdown. Click **Resume** on a paused timer or **Pause** on a running timer.
 3. Click **Pin** to keep the dropdown open across Syncro pages where the stopwatch appears. Use **Unpin** to return to normal dropdown behavior.
 
