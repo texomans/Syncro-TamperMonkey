@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syncro - PWPush Password Generator
 // @namespace    https://texomans.com/
-// @version      1.0.11
+// @version      1.0.12
 // @description  Generate or share existing passwords securely through PWPush from Syncro; copy links or insert rich-text ticket replies.
 // @match        https://*.syncromsp.com/*
 // @updateURL    https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20PWPush%20Password%20Generator.user.js
@@ -153,7 +153,8 @@
 
     // Diagnostic data is deliberately allowlisted. Never copy raw responses,
     // request bodies, Authorization headers, passwords, or passphrases.
-    const SCRIPT_VERSION = '1.0.10';
+    const SCRIPT_VERSION = typeof GM_info !== 'undefined' && GM_info?.script?.version
+        ? GM_info.script.version : 'unknown';
 
     function diagnosticError(step, code, message, facts = {}) {
         const error = new Error(message);
@@ -391,12 +392,20 @@
         const safeNetworkFacts = () => ({
             endpoint: endpoint, elapsedMs: Date.now() - startedAt
         });
+        const timeoutMs = 20000;
+        let timer;
         return new Promise((resolve, reject) => {
+            const timedOut = () => reject(diagnosticError(step, 'REQUEST_TIMEOUT',
+                step + ' timed out after 20 seconds. Check server/network availability.' + waitHint,
+                safeNetworkFacts()));
             try {
-                GM_xmlhttpRequest({
+                const request = GM_xmlhttpRequest({
                     method: 'POST',
                     url: PW_BASE + path,
-                    timeout: 20000,
+                    // Authenticate only with the Bearer token, even during a PWPush web session.
+                    anonymous: true,
+                    redirect: 'error',
+                    timeout: timeoutMs,
                     responseType: 'json',
                     headers: {
                         Authorization: 'Bearer ' + token,
@@ -443,14 +452,10 @@
                         }
                         resolve(result);
                     },
-                    ontimeout() {
-                        reject(diagnosticError(step, 'REQUEST_TIMEOUT',
-                            step + ' timed out after 20 seconds. Check server/network availability.' + waitHint,
-                            safeNetworkFacts()));
-                    },
+                    ontimeout: timedOut,
                     onerror() {
                         reject(diagnosticError(step, 'NETWORK_ERROR',
-                            step + ' failed before a usable HTTP response. Check DNS, TLS, the proxy, and browser-extension permissions.' + waitHint,
+                            step + ' failed before a usable HTTP response. Check DNS, TLS, proxy redirects, and browser-extension permissions.' + waitHint,
                             safeNetworkFacts()));
                     },
                     onabort() {
@@ -459,12 +464,17 @@
                             safeNetworkFacts()));
                     }
                 });
+                // Tampermonkey uses fetch for anonymous requests. Chromium can ignore its timeout.
+                timer = setTimeout(() => {
+                    timedOut(); // Settle first so an abort callback cannot mask the timeout.
+                    try { request?.abort?.(); } catch (_) { /* Best effort only. */ }
+                }, timeoutMs);
             } catch (_) {
                 reject(diagnosticError(step, 'REQUEST_SETUP_FAILED',
                     'The browser could not start the PWPush API request. Check Tampermonkey and @connect permissions.',
                     safeNetworkFacts()));
             }
-        });
+        }).finally(() => clearTimeout(timer));
     }
 
     // Existing passwords bypass PWPush generation and the generated-password

@@ -179,7 +179,7 @@ The version numbers below reflect the current versions in this repository. Each 
 | Script | Version | Description and usage |
 | --- | --- | --- |
 | **Chat - Ticket Note Helper** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20Chat%20-%20Ticket%20Note%20Helper.user.js) | 1.0.3 | Adds **Copy Transcript** and **Ticket Note → ChatGPT** on Syncro Chat. Copies the selected conversation or prepares a structured Issue / Details / Actions / Status prompt and opens a clean ChatGPT tab. Paste the prompt manually, review the resulting note and add it to the ticket yourself. |
-| **PWPush Password Generator** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20PWPush%20Password%20Generator.user.js) | 1.0.11 | Adds **Generate Password** to the global and ticket New menus, with a Tampermonkey menu fallback. Generates a configurable password or shares an existing password unchanged using your Password Pusher instance. Creates an expiring, view-limited link; enforces retrieval confirmation and supports an optional unlock passphrase. Defaults: 24 characters (generated passwords), seven days and three views. Copy the link or insert a formatted ticket update without submitting it. **Requires [MSP-specific setup](#password-pusher-setup).** |
+| **PWPush Password Generator** · [Install](https://raw.githubusercontent.com/texomans/Syncro-TamperMonkey/main/Syncro%20-%20PWPush%20Password%20Generator.user.js) | 1.0.12 | Adds **Generate Password** to the global and ticket New menus, with a Tampermonkey menu fallback. Generates a configurable password or shares an existing password unchanged using your Password Pusher instance. Creates an expiring, view-limited link; enforces retrieval confirmation and supports an optional unlock passphrase. Defaults: 24 characters (generated passwords), seven days and three views. Copy the link or insert a formatted ticket update without submitting it. **Requires [MSP-specific setup](#password-pusher-setup).** |
 
 <details>
 <summary>Screenshot · Chat - Ticket Note Helper</summary>
@@ -349,6 +349,8 @@ This script is preconfigured for the author's MSP. **Configure your own instance
 4. Edit `CUSTOMER_ID` (your own MSP customer record ID), `FIELD_NAME`, `PW_HOST` (your PWPush hostname only), and `COMPANY_NAME`.
 5. Change the userscript's `@connect` permission to your own PWPush host. If using a customized fork, also change the update/download URLs and namespace as described above.
 6. Test with a non-sensitive example. Keep generated passwords and existing passwords out of ticket notes; share the expiring link instead. If an unlock passphrase is configured, provide it to the recipient separately.
+
+Syncro uses your current session to read the customer field. Requests to Password Pusher use only the Bearer token and reject redirects. Configure the final HTTPS hostname directly. If link creation times out, check the Password Pusher dashboard before retrying to avoid creating a duplicate link.
 
 ### Copy Fields setup
 
